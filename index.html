@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>动物迷踪 - 益智解谜游戏</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="game-container">
+        <header class="game-header">
+            <div class="level-info">
+                <span class="level-label">关卡</span>
+                <span class="level-number">1</span>
+            </div>
+            <h1 class="game-title">🐾 动物迷踪</h1>
+            <div class="moves-counter">
+                <span class="moves-label">移动</span>
+                <span class="moves-number">0</span>
+            </div>
+        </header>
+
+        <div class="target-panel">
+            <div class="target-title">目标</div>
+            <div class="target-list" id="targetList"></div>
+            <div class="submit-btn" id="submitBtn">✓ 提交答案</div>
+        </div>
+
+        <main class="game-board">
+            <div class="board-grid">
+                <div class="cell-container" data-cell="0">
+                    <div class="cell-label">A</div>
+                    <div class="grid-3x3" id="grid0"></div>
+                    <div class="card-overlay" id="cardOverlay0"></div>
+                </div>
+                <div class="cell-container" data-cell="1">
+                    <div class="cell-label">B</div>
+                    <div class="grid-3x3" id="grid1"></div>
+                    <div class="card-overlay" id="cardOverlay1"></div>
+                </div>
+                <div class="cell-container" data-cell="2">
+                    <div class="cell-label">C</div>
+                    <div class="grid-3x3" id="grid2"></div>
+                    <div class="card-overlay" id="cardOverlay2"></div>
+                </div>
+                <div class="cell-container" data-cell="3">
+                    <div class="cell-label">D</div>
+                    <div class="grid-3x3" id="grid3"></div>
+                    <div class="card-overlay" id="cardOverlay3"></div>
+                </div>
+            </div>
+        </main>
+
+        <div class="card-slot-container">
+            <div class="slot-title">卡片库</div>
+            <div class="card-slots" id="cardSlots">
+                <div class="card-slot" data-slot="0" id="slot0"></div>
+                <div class="card-slot" data-slot="1" id="slot1"></div>
+                <div class="card-slot" data-slot="2" id="slot2"></div>
+                <div class="card-slot" data-slot="3" id="slot3"></div>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <button class="control-btn" id="resetBtn">🔄 重置</button>
+            <button class="control-btn" id="hintBtn">💡 提示</button>
+            <button class="control-btn" id="nextLevelBtn" style="display:none;">➡️ 下一关</button>
+        </div>
+
+        <div class="modal-overlay" id="modalOverlay">
+            <div class="modal-content">
+                <div class="modal-icon" id="modalIcon">🎉</div>
+                <h2 class="modal-title" id="modalTitle">恭喜过关！</h2>
+                <p class="modal-message" id="modalMessage">你成功找到了所有动物！</p>
+                <button class="modal-btn" id="modalBtn">确定</button>
+            </div>
+        </div>
+
+        <div class="tutorial-modal" id="tutorialModal">
+            <div class="modal-content">
+                <h2 class="modal-title">🎮 游戏说明</h2>
+                <div class="tutorial-content">
+                    <p>将卡片拖拽到棋盘格子上，遮住不需要的动物。</p>
+                    <p>点击已放置的卡片可以旋转（顺时针90°）。</p>
+                    <p>让可见的动物种类和数量与目标完全一致即可过关！</p>
+                </div>
+                <button class="modal-btn" id="tutorialBtn">开始游戏</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
