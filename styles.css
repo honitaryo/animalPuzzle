@@ -704,7 +704,6 @@ body {
     .cell-container {
         padding: 6px;
         border-radius: 10px;
-        padding-bottom: 24px;
     }
 
     .cell-label {
@@ -726,7 +725,7 @@ body {
         top: 6px;
         left: 6px;
         right: 6px;
-        bottom: 24px;
+        bottom: 6px;
         gap: 2px;
     }
 
