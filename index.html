@@ -2,7 +2,12 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="theme-color" content="#667eea">
     <title>动物迷踪 - 益智解谜游戏</title>
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
@@ -15,14 +20,34 @@
                 <span class="level-number">1</span>
             </div>
             <h1 class="game-title">🐾 动物迷踪</h1>
-            <div class="moves-counter">
-                <span class="moves-label">移动</span>
-                <span class="moves-number">0</span>
+            <div class="level-selector" id="levelSelector">
+                <select id="levelSelect" class="level-select">
+                    <option value="0">关卡 1</option>
+                    <option value="1">关卡 2</option>
+                    <option value="2">关卡 3</option>
+                    <option value="3">关卡 4</option>
+                    <option value="4">关卡 5</option>
+                    <option value="5">关卡 6</option>
+                    <option value="6">关卡 7</option>
+                    <option value="7">关卡 8</option>
+                    <option value="8">关卡 9</option>
+                    <option value="9">关卡 10</option>
+                    <option value="10">关卡 11</option>
+                    <option value="11">关卡 12</option>
+                    <option value="12">关卡 13</option>
+                    <option value="13">关卡 14</option>
+                    <option value="14">关卡 15</option>
+                    <option value="15">关卡 16</option>
+                    <option value="16">关卡 17</option>
+                    <option value="17">关卡 18</option>
+                    <option value="18">关卡 19</option>
+                    <option value="19">关卡 20</option>
+                </select>
             </div>
         </header>
 
         <div class="target-panel">
-            <div class="target-title">目标</div>
+            <div class="target-title">🎯 狩猎目标</div>
             <div class="target-list" id="targetList"></div>
             <div class="submit-btn" id="submitBtn">✓ 提交答案</div>
         </div>

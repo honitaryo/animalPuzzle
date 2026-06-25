@@ -2,6 +2,10 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 body {
@@ -12,7 +16,14 @@ body {
     justify-content: center;
     align-items: center;
     padding: 20px;
+    padding-top: max(20px, env(safe-area-inset-top));
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
     overflow-x: hidden;
+    touch-action: manipulation;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
 }
 
 .game-container {
@@ -23,6 +34,7 @@ body {
     max-width: 900px;
     width: 100%;
     position: relative;
+    touch-action: manipulation;
 }
 
 .game-header {
@@ -33,7 +45,7 @@ body {
     padding: 0 10px;
 }
 
-.level-info, .moves-counter {
+.level-info, .level-selector {
     background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
     padding: 10px 20px;
     border-radius: 20px;
@@ -43,14 +55,39 @@ body {
     gap: 10px;
 }
 
-.level-label, .moves-label {
-    color: #8b5a2b;
+.level-label {
+    color: #555;
+    font-weight: bold;
 }
 
-.level-number, .moves-number {
+.level-number {
     font-size: 24px;
     font-weight: bold;
     color: #ff6b6b;
+}
+
+.level-select {
+    font-size: 16px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    border: 2px solid #ff9966;
+    background: white;
+    color: #333;
+    cursor: pointer;
+    font-weight: bold;
+    outline: none;
+    touch-action: manipulation;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.level-select:hover {
+    border-color: #ff6b6b;
+}
+
+.level-select:focus {
+    border-color: #764ba2;
+    box-shadow: 0 0 5px rgba(118, 75, 162, 0.3);
 }
 
 .game-title {
@@ -79,6 +116,8 @@ body {
     gap: 20px;
     flex-wrap: wrap;
     margin-bottom: 15px;
+    min-height: 60px;
+    align-items: stretch;
 }
 
 .target-item {
@@ -91,6 +130,11 @@ body {
     gap: 8px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
     transition: transform 0.2s;
+}
+
+.target-item span:first-child {
+    font-size: calc(min(3vw, 40px));
+    line-height: 1;
 }
 
 .target-item:hover {
@@ -115,6 +159,7 @@ body {
     display: inline-block;
     transition: all 0.3s;
     box-shadow: 0 5px 20px rgba(56, 239, 125, 0.4);
+    touch-action: manipulation;
 }
 
 .submit-btn:hover {
@@ -181,7 +226,8 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 32px;
+    font-size: min(10vmin, 48px);
+    line-height: 1;
     transition: all 0.3s;
     position: relative;
     aspect-ratio: 1;
@@ -221,6 +267,10 @@ body {
     box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
     width: 100%;
     height: 100%;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 .card-shape:hover {
@@ -251,6 +301,7 @@ body {
     grid-template-rows: repeat(3, 1fr);
     gap: 2px;
     pointer-events: none;
+    z-index: 10000;
 }
 
 .touch-drag-ghost .ghost-cell {
@@ -288,8 +339,8 @@ body {
 }
 
 .card-slot {
-    width: 120px;
-    height: 120px;
+    width: 150px;
+    height: 150px;
     background: rgba(118, 75, 162, 0.1);
     border: 3px dashed #764ba2;
     border-radius: 15px;
@@ -317,14 +368,18 @@ body {
 }
 
 .slot-card {
-    width: 96px;
-    height: 96px;
+    width: 120px;
+    height: 120px;
     cursor: grab;
     transition: all 0.3s;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(3, 1fr);
     gap: 2px;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 .slot-card:hover {
@@ -341,6 +396,10 @@ body {
     width: 100%;
     height: 100%;
     box-sizing: border-box;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 .slot-card-shape:hover {
@@ -364,6 +423,7 @@ body {
     font-family: inherit;
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
     transition: all 0.3s;
+    touch-action: manipulation;
 }
 
 .control-btn:hover {
@@ -452,6 +512,7 @@ body {
     font-family: inherit;
     transition: all 0.3s;
     box-shadow: 0 5px 20px rgba(118, 75, 162, 0.4);
+    touch-action: manipulation;
 }
 
 .modal-btn:hover {
@@ -541,7 +602,13 @@ body {
 @media (max-width: 768px) {
     body {
         padding: 8px;
+        padding-top: max(8px, env(safe-area-inset-top));
+        padding-bottom: max(8px, env(safe-area-inset-bottom));
+        padding-left: max(8px, env(safe-area-inset-left));
+        padding-right: max(8px, env(safe-area-inset-right));
         overflow-x: hidden;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
     }
 
     .game-container {
@@ -558,14 +625,20 @@ body {
         gap: 5px;
     }
 
-    .level-info, .moves-counter {
+    .level-info, .level-selector {
         padding: 4px 10px;
         border-radius: 10px;
         font-size: 12px;
         gap: 4px;
     }
 
-    .level-number, .moves-number {
+    .level-select {
+        font-size: 12px;
+        padding: 3px 6px;
+        border-radius: 6px;
+    }
+
+    .level-number {
         font-size: 16px;
     }
 
@@ -593,6 +666,7 @@ body {
         margin-bottom: 8px;
         flex-wrap: wrap;
         justify-content: center;
+        min-height: 35px;
     }
 
     .target-item {
@@ -600,6 +674,10 @@ body {
         padding: 4px 10px;
         border-radius: 8px;
         gap: 3px;
+    }
+
+    .target-item span:first-child {
+        font-size: calc(min(5vw, 25px));
     }
 
     .target-count {
@@ -640,7 +718,7 @@ body {
     }
 
     .small-cell {
-        font-size: 14px;
+        font-size: min(8vmin, 32px);
         border-radius: 4px;
     }
 
@@ -670,16 +748,20 @@ body {
     }
 
     .card-slot {
-        width: 55px;
-        height: 55px;
+        width: 66px;
+        height: 66px;
         border-width: 2px;
         border-radius: 8px;
     }
 
     .slot-card {
-        width: 44px;
-        height: 44px;
+        width: 55px;
+        height: 55px;
         gap: 1px;
+        touch-action: none;
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
     }
 
     .slot-card-shape {
@@ -694,8 +776,8 @@ body {
     }
 
     .control-btn {
-        padding: 6px 16px;
-        border-radius: 14px;
-        font-size: 12px;
+        padding: 10px 24px;
+        border-radius: 20px;
+        font-size: 16px;
     }
 }

@@ -1,7 +1,7 @@
 const ANIMALS = {
     LION: '🦁',
     RHINO: '🦏',
-    TIGER: '🐅',
+    TIGER: '🐯',
     ELEPHANT: '🐘',
     ZEBRA: '🦓',
     GAZELLE: '🦌',
@@ -100,44 +100,104 @@ const LEVELS = [
     {
         level: 4,
         boards: COMMON_BOARDS,
-        target: { ZEBRA: 2 },
-        hint: '保留2只斑马'
+        target: { RHINO: 3, ZEBRA: 4 },
+        hint: '保留3只犀牛和4只斑马'
     },
     {
         level: 5,
         boards: COMMON_BOARDS,
-        target: { GAZELLE: 2 },
-        hint: '保留2只羚羊'
+        target: { GAZELLE: 6, LION: 1 },
+        hint: '保留6只羚羊和1只狮子'
     },
     {
         level: 6,
         boards: COMMON_BOARDS,
-        target: { LION: 1, ELEPHANT: 1 },
-        hint: '保留1只狮子和1只大象'
+        target: { LION: 3, RHINO: 3 },
+        hint: '保留3只狮子、3只犀牛'
     },
     {
         level: 7,
+        boards: COMMON_BOARDS,
+        target: { RHINO: 4, ELEPHANT: 3 },
+        hint: '保留4只犀牛和3只大象'
+    },
+    {
+        level: 8,
+        boards: COMMON_BOARDS,
+        target: { LION: 3, ZEBRA: 1 },
+        hint: '保留3只狮子和1只斑马'
+    },
+    {
+        level: 9,
+        boards: COMMON_BOARDS,
+        target: { LION: 4, ELEPHANT: 3 },
+        hint: '保留4只狮子、3只大象'
+    },
+    {
+        level: 10,
+        boards: COMMON_BOARDS,
+        target: { RHINO: 3, GAZELLE: 2 },
+        hint: '保留3只犀牛和2只羚羊'
+    },
+    {
+        level: 11,
+        boards: COMMON_BOARDS,
+        target: { LION: 1, GAZELLE: 2 },
+        hint: '保留1只狮子和2只羚羊'
+    },
+    {
+        level: 12,
+        boards: COMMON_BOARDS,
+        target: { LION: 4, GAZELLE: 3 },
+        hint: '保留4只狮子和3只羚羊'
+    },
+    {
+        level: 13,
+        boards: COMMON_BOARDS,
+        target: { ELEPHANT: 1, GAZELLE: 3 },
+        hint: '保留1只大象和3只羚羊'
+    },
+    {
+        level: 14,
         boards: COMMON_BOARDS,
         target: { LION: 2, ELEPHANT: 2 },
         hint: '保留2只狮子和2只大象'
     },
     {
-        level: 8,
+        level: 15,
         boards: COMMON_BOARDS,
-        target: { LION: 2, RHINO: 2 },
-        hint: '保留2只狮子和2只犀牛'
+        target: { RHINO: 5, ELEPHANT: 2 },
+        hint: '保留5只犀牛和2只大象'
     },
     {
-        level: 9,
+        level: 16,
         boards: COMMON_BOARDS,
-        target: { LION: 2, ELEPHANT: 2, RHINO: 2 },
-        hint: '保留2只狮子、2只大象和2只犀牛'
+        target: { RHINO: 1, GAZELLE: 1, ZEBRA: 2 },
+        hint: '保留1只犀牛、1只羚羊和2只斑马'
     },
     {
-        level: 10,
+        level: 17,
         boards: COMMON_BOARDS,
-        target: { LION: 2, ELEPHANT: 2, RHINO: 2, ZEBRA: 2 },
-        hint: '每种动物保留2只'
+        target: { RHINO: 2, GAZELLE: 2, LION: 3, ELEPHANT: 2  },
+        hint: '保留2只犀牛、2只羚羊、3只狮子和2只大象'
+    },
+    {
+        level: 18,
+        boards: COMMON_BOARDS,
+        target: { RHINO: 1, GAZELLE: 1, ELEPHANT: 1  },
+        hint: '保留1只犀牛、1只羚羊和1只大象'
+    },
+    {
+        level: 19,
+        boards: COMMON_BOARDS,
+        target: { ZEBRA: 5, ELEPHANT: 2 },
+        hint: '保留5只斑马和2只大象'
+    },
+    {
+        level: 20,
+        boards: COMMON_BOARDS,
+        target: { ZEBRA: 1, GAZELLE: 1, LION: 1 },
+        hint: '保留1只斑马、1只羚羊和1只狮子'
     }
 ];
 
@@ -158,6 +218,9 @@ class Game {
         this.touchStartPos = { x: 0, y: 0 };
         this.longPressTimer = null;
         this.isLongPress = false;
+        
+        // 清理可能残留的ghost元素
+        document.querySelectorAll('.touch-drag-ghost').forEach(ghost => ghost.remove());
         
         this.init();
     }
@@ -180,6 +243,13 @@ class Game {
     }
 
     setupEventListeners() {
+        // 页面可见性变化时清理残留的ghost
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                this.cleanupTouchDrag();
+            }
+        });
+
         document.getElementById('resetBtn').addEventListener('click', () => this.resetLevel());
         document.getElementById('hintBtn').addEventListener('click', () => this.showHint());
         document.getElementById('submitBtn').addEventListener('click', () => this.checkAnswer());
@@ -193,6 +263,13 @@ class Game {
         const shapeHintCloseBtn = document.getElementById('shapeHintCloseBtn');
         shapeHintCloseBtn.addEventListener('click', () => {
             document.getElementById('shapeHintModal').classList.remove('show');
+        });
+
+        // 关卡选择
+        const levelSelect = document.getElementById('levelSelect');
+        levelSelect.addEventListener('change', (e) => {
+            const selectedLevel = parseInt(e.target.value);
+            this.loadLevel(selectedLevel);
         });
 
         this.setupDragAndDrop();
@@ -210,7 +287,12 @@ class Game {
             // 棋盘上的遮板
             document.querySelectorAll('.card-shape').forEach(shape => {
                 const card = parseInt(shape.dataset.cardId);
-                const boardIndex = parseInt(shape.closest('.cell-container').dataset.cell);
+                let boardIndex = null;
+                const overlay = shape.closest('.card-overlay');
+                if (overlay) {
+                    const overlayId = overlay.id;
+                    boardIndex = parseInt(overlayId.replace('cardOverlay', ''));
+                }
                 this.addTouchListenersToElement(shape, 'cell', card, boardIndex);
             });
         };
@@ -218,23 +300,40 @@ class Game {
         // 初始添加
         addTouchListeners();
 
-        // 每次渲染后重新添加（通过 MutationObserver 或定期检查）
+        // 定期检查并清理可能残留的ghost元素
         setInterval(() => {
+            // 清理ghost
+            this.forceCleanupGhost();
+            
+            // 重新添加可能缺失的触摸监听器
             document.querySelectorAll('.slot-card, .card-shape').forEach(el => {
-                if (!el.dataset.touchInitialized) {
-                    el.dataset.touchInitialized = 'true';
+                if (!el.dataset.touchListenersAttached) {
                     const cardId = parseInt(el.dataset.cardId);
-                    const boardIndex = el.classList.contains('card-shape') 
-                        ? parseInt(el.closest('.cell-container').dataset.cell) 
-                        : null;
-                    const origin = el.classList.contains('card-shape') ? 'cell' : 'slot';
+                    let boardIndex = null;
+                    let origin = 'slot';
+                    
+                    if (el.classList.contains('card-shape')) {
+                        origin = 'cell';
+                        // card-shape在card-overlay中，card-overlay在cell-container中
+                        const overlay = el.closest('.card-overlay');
+                        if (overlay) {
+                            const overlayId = overlay.id; // cardOverlay0, cardOverlay1, etc.
+                            boardIndex = parseInt(overlayId.replace('cardOverlay', ''));
+                        }
+                    }
+                    
                     this.addTouchListenersToElement(el, origin, cardId, boardIndex);
                 }
             });
-        }, 500);
+        }, 1000); // 每秒检查一次
     }
 
     addTouchListenersToElement(element, origin, cardId, cellIndex = null) {
+        // 如果已经有监听器，先移除旧的
+        if (element.dataset.touchListenersAttached) {
+            return;
+        }
+        
         let startTimeout = null;
         let startPos = { x: 0, y: 0 };
         let isDragging = false;
@@ -278,18 +377,52 @@ class Game {
                 const touch = e.changedTouches[0];
                 this.endTouchDrag(touch);
                 isDragging = false;
+            } else {
+                // 短按触发旋转，并阻止click事件
+                const dx = Math.abs(this.touchStartPos.x - (e.changedTouches[0]?.clientX || this.touchStartPos.x));
+                const dy = Math.abs(this.touchStartPos.y - (e.changedTouches[0]?.clientY || this.touchStartPos.y));
+                if (dx < 10 && dy < 10) {
+                    e.preventDefault();
+                    this.rotateCard(cardId);
+                }
+            }
+            
+            // 确保清理任何可能残留的ghost
+            this.forceCleanupGhost();
+        };
+
+        const handleTouchCancel = (e) => {
+            clearTimeout(startTimeout);
+            if (isDragging) {
+                this.forceCleanupGhost();
+                isDragging = false;
             }
         };
 
         element.addEventListener('touchstart', handleTouchStart, { passive: false });
         element.addEventListener('touchmove', handleTouchMove, { passive: false });
         element.addEventListener('touchend', handleTouchEnd, { passive: false });
+        element.addEventListener('touchcancel', handleTouchCancel, { passive: false });
+        
+        // 标记为已添加监听器
+        element.dataset.touchListenersAttached = 'true';
     }
 
     startTouchDrag(element, origin, cardId, cellIndex, touch) {
         this.touchDragging = true;
         this.draggedCard = cardId;
         this.dragOrigin = { type: origin, index: cellIndex };
+
+        // 清理可能存在的旧ghost元素
+        if (this.touchGhostElement) {
+            this.touchGhostElement.remove();
+            this.touchGhostElement = null;
+        }
+
+        // 恢复可能残留的原始元素透明度
+        if (this.touchDragElement) {
+            this.touchDragElement.style.opacity = '';
+        }
 
         // 创建 ghost 元素
         const ghost = document.createElement('div');
@@ -374,6 +507,38 @@ class Game {
         this.touchDragging = false;
         this.draggedCard = null;
         this.dragOrigin = null;
+    }
+
+    cleanupTouchDrag() {
+        // 移除所有ghost元素
+        document.querySelectorAll('.touch-drag-ghost').forEach(ghost => ghost.remove());
+        
+        // 恢复可能残留的原始元素透明度
+        if (this.touchDragElement) {
+            this.touchDragElement.style.opacity = '';
+        }
+        
+        // 移除目标高亮
+        this.highlightDropTargets(false);
+        
+        // 重置状态
+        this.touchDragging = false;
+        this.touchDragElement = null;
+        this.touchGhostElement = null;
+        this.draggedCard = null;
+        this.dragOrigin = null;
+    }
+
+    // 强制清理ghost元素，不依赖状态
+    forceCleanupGhost() {
+        document.querySelectorAll('.touch-drag-ghost').forEach(ghost => ghost.remove());
+        if (this.touchDragElement) {
+            this.touchDragElement.style.opacity = '';
+            this.touchDragElement = null;
+        }
+        this.touchGhostElement = null;
+        this.touchDragging = false;
+        this.highlightDropTargets(false);
     }
 
     highlightDropTargets(show) {
@@ -506,8 +671,13 @@ class Game {
 
     updateUI() {
         document.querySelector('.level-number').textContent = this.currentLevel + 1;
-        document.querySelector('.moves-number').textContent = this.moves;
         document.getElementById('nextLevelBtn').style.display = 'none';
+        
+        // 同步关卡选择器的值
+        const levelSelect = document.getElementById('levelSelect');
+        if (levelSelect.value !== String(this.currentLevel)) {
+            levelSelect.value = this.currentLevel;
+        }
     }
 
     renderBoards() {
@@ -533,6 +703,9 @@ class Game {
     }
 
     renderCardSlots() {
+        // 渲染前清理可能残留的ghost
+        this.forceCleanupGhost();
+        
         CARDS.forEach((card, cardIndex) => {
             const slot = document.getElementById(`slot${cardIndex}`);
             slot.innerHTML = '';
@@ -594,6 +767,9 @@ class Game {
     }
 
     updateCardOverlay(boardIndex) {
+        // 更新遮板前清理可能残留的ghost
+        this.forceCleanupGhost();
+        
         const overlay = document.getElementById(`cardOverlay${boardIndex}`);
         const card = this.boardCards[boardIndex];
         
@@ -606,6 +782,7 @@ class Game {
                 const shape = document.createElement('div');
                 shape.className = 'card-shape';
                 shape.draggable = true;
+                shape.dataset.cardId = card;
                 shape.style.gridRow = pos.row + 1;
                 shape.style.gridColumn = pos.col + 1;
                 shape.style.background = CARDS[card].color;
@@ -822,10 +999,8 @@ class Game {
 
     showHint() {
         const hint = LEVELS[this.currentLevel].hint;
-        if (this.currentLevel === 0 || this.currentLevel === 1 || this.currentLevel === 2) {
+        if (this.currentLevel <= 20) {
             this.showShapeHintModal(this.currentLevel);
-        } else {
-            this.showModal('💡', '提示', hint);
         }
     }
 
@@ -851,13 +1026,134 @@ class Game {
                 { name: 'SHAPE_B', rotations: 1, label: '顺时针旋转 90 度' },
                 { name: 'SHAPE_C', rotations: 1, label: '顺时针旋转 90 度' },
                 { name: 'SHAPE_D', rotations: 1, label: '顺时针旋转 90 度' }
+            ],
+            3: [
+                { name: 'SHAPE_A', rotations: 3, label: '顺时针旋转 270 度' },
+                { name: 'SHAPE_B', rotations: 3, label: '顺时针旋转 270 度' },
+                { name: 'SHAPE_C', rotations: 1, label: '顺时针旋转 90 度' }
+            ],
+            4: [
+                { name: 'SHAPE_B', rotations: 0, label: '不旋转' },
+                { name: 'SHAPE_C', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_D', rotations: 0, label: '不旋转' }
+            ],
+            // Level 6: 保留3只狮子、3只犀牛
+            5: [
+                { name: 'SHAPE_D', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_B', rotations: 0, label: '不旋转' },
+                { name: 'SHAPE_A', rotations: 3, label: '顺时针旋转 270 度' },
+                { name: 'SHAPE_C', rotations: 0, label: '不旋转' }
+            ],
+            // Level 7: 保留4只犀牛和3只大象
+            6: [
+                { name: 'SHAPE_B', rotations: 0, label: '不旋转' },
+                { name: 'SHAPE_D', rotations: 0, label: '不旋转' },
+                { name: 'SHAPE_A', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_C', rotations: 1, label: '顺时针旋转 90 度' }
+            ],
+            // Level 8: 保留3只狮子和1只斑马
+            7: [
+                { name: 'SHAPE_D', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_A', rotations: 0, label: '不旋转' },
+                { name: 'SHAPE_C', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_B', rotations: 3, label: '顺时针旋转 270 度' }
+            ],
+            // Level 9: 保留4只狮子、3只大象
+            8: [
+                { name: 'SHAPE_B', rotations: 2, label: '顺时针旋转 180 度' },
+                { name: 'SHAPE_A', rotations: 2, label: '顺时针旋转 180 度' },
+                { name: 'SHAPE_C', rotations: 3, label: '顺时针旋转 270 度' },
+                { name: 'SHAPE_D', rotations: 1, label: '顺时针旋转 90 度' }
+            ],
+            // Level 10: 保留3只犀牛、2只羚羊
+            9: [
+                { name: 'SHAPE_C', rotations: 3, label: '顺时针旋转 270 度' },
+                { name: 'SHAPE_D', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_A', rotations: 3, label: '顺时针旋转 270 度' },
+                { name: 'SHAPE_B', rotations: 0, label: '不旋转' }
+            ],
+            // Level 11: 保留1只狮子和2只羚羊
+            10: [
+                { name: 'SHAPE_A', rotations: 0, label: '不旋转' },
+                { name: 'SHAPE_B', rotations: 3, label: '顺时针旋转 270 度' },
+                { name: 'SHAPE_C', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_D', rotations: 1, label: '顺时针旋转 90 度' }
+            ],
+            // Level 12: 保留4只狮子和3只羚羊
+            11: [
+                { name: 'SHAPE_A', rotations: 0, label: '不旋转' },
+                { name: 'SHAPE_B', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_C', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_D', rotations: 0, label: '不旋转' }
+            ],
+            // Level 13: 保留1只大象和3只羚羊
+            12: [
+                { name: 'SHAPE_A', rotations: 0, label: '不旋转' },
+                { name: 'SHAPE_B', rotations: 3, label: '顺时针旋转 270 度' },
+                { name: 'SHAPE_C', rotations: 3, label: '顺时针旋转 270 度' },
+                { name: 'SHAPE_D', rotations: 1, label: '顺时针旋转 90 度' }
+            ],
+            // Level 14: 保留2只狮子和2只大象
+            13: [
+                { name: 'SHAPE_A', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_B', rotations: 0, label: '不旋转' },
+                { name: 'SHAPE_C', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_D', rotations: 0, label: '不旋转' }
+            ],
+            // Level 15: 保留5只犀牛和2只大象
+            14: [
+                { name: 'SHAPE_A', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_B', rotations: 0, label: '不旋转' },
+                { name: 'SHAPE_C', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_D', rotations: 1, label: '顺时针旋转 90 度' }
+            ],
+            // Level 16: 保留1只犀牛、1只羚羊和2只斑马
+            15: [
+                { name: 'SHAPE_A', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_B', rotations: 2, label: '顺时针旋转 180 度' },
+                { name: 'SHAPE_C', rotations: 3, label: '顺时针旋转 270 度' },
+                { name: 'SHAPE_D', rotations: 1, label: '顺时针旋转 90 度' }
+            ],
+            // Level 17: 保留2只犀牛、2只羚羊、3只狮子和2只大象
+            16: [
+                { name: 'SHAPE_A', rotations: 3, label: '顺时针旋转 270 度' },
+                { name: 'SHAPE_B', rotations: 2, label: '顺时针旋转 180 度' },
+                { name: 'SHAPE_C', rotations: 0, label: '不旋转' },
+                { name: 'SHAPE_D', rotations: 0, label: '不旋转' }
+            ],
+            // Level 18: 保留1只犀牛、1只羚羊和1只大象
+            17: [
+                { name: 'SHAPE_A', rotations: 0, label: '不旋转' },
+                { name: 'SHAPE_B', rotations: 0, label: '不旋转' },
+                { name: 'SHAPE_C', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_D', rotations: 0, label: '不旋转' }
+            ],
+            // Level 19: 保留5只斑马和2只大象
+            18: [
+                { name: 'SHAPE_A', rotations: 3, label: '顺时针旋转 270 度' },
+                { name: 'SHAPE_B', rotations: 2, label: '顺时针旋转 180 度' },
+                { name: 'SHAPE_C', rotations: 0, label: '不旋转' },
+                { name: 'SHAPE_D', rotations: 0, label: '不旋转' }
+            ],
+            // Level 20: 保留1只斑马、1只羚羊和1只狮子
+            19: [
+                { name: 'SHAPE_A', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_B', rotations: 3, label: '顺时针旋转 270 度' },
+                { name: 'SHAPE_C', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_D', rotations: 1, label: '顺时针旋转 90 度' }
             ]
         };
 
         const shapeInfo = shapeInfoList[level];
 
-        shapeInfo.forEach((info, index) => {
-            const card = CARDS[index];
+        // 按SHAPE_A、B、C、D顺序排序后显示
+        const sortOrder = { 'SHAPE_A': 0, 'SHAPE_B': 1, 'SHAPE_C': 2, 'SHAPE_D': 3 };
+        shapeInfo.sort((a, b) => sortOrder[a.name] - sortOrder[b.name]);
+
+        shapeInfo.forEach((info) => {
+            // 根据名称找到对应的卡片索引
+            const cardIndex = CARDS.findIndex(card => card.name === info.name);
+            const card = CARDS[cardIndex];
             const rotatedShape = this.rotateShape(card.shape, info.rotations);
 
             const item = document.createElement('div');
