@@ -150,6 +150,15 @@ class Game {
         this.cardPositions = ['slot', 'slot', 'slot', 'slot'];
         this.draggedCard = null;
         this.dragOrigin = null;
+        
+        // 触摸拖拽相关
+        this.touchDragging = false;
+        this.touchDragElement = null;
+        this.touchGhostElement = null;
+        this.touchStartPos = { x: 0, y: 0 };
+        this.longPressTimer = null;
+        this.isLongPress = false;
+        
         this.init();
     }
 
@@ -181,7 +190,284 @@ class Game {
             document.getElementById('modalOverlay').classList.remove('show');
         });
 
+        const shapeHintCloseBtn = document.getElementById('shapeHintCloseBtn');
+        shapeHintCloseBtn.addEventListener('click', () => {
+            document.getElementById('shapeHintModal').classList.remove('show');
+        });
+
         this.setupDragAndDrop();
+        this.setupTouchDrag();
+    }
+
+    setupTouchDrag() {
+        // 监听所有可能的拖拽元素
+        const addTouchListeners = () => {
+            // 卡片槽中的卡片
+            document.querySelectorAll('.slot-card').forEach(card => {
+                this.addTouchListenersToElement(card, 'slot', parseInt(card.dataset.cardId));
+            });
+
+            // 棋盘上的遮板
+            document.querySelectorAll('.card-shape').forEach(shape => {
+                const card = parseInt(shape.dataset.cardId);
+                const boardIndex = parseInt(shape.closest('.cell-container').dataset.cell);
+                this.addTouchListenersToElement(shape, 'cell', card, boardIndex);
+            });
+        };
+
+        // 初始添加
+        addTouchListeners();
+
+        // 每次渲染后重新添加（通过 MutationObserver 或定期检查）
+        setInterval(() => {
+            document.querySelectorAll('.slot-card, .card-shape').forEach(el => {
+                if (!el.dataset.touchInitialized) {
+                    el.dataset.touchInitialized = 'true';
+                    const cardId = parseInt(el.dataset.cardId);
+                    const boardIndex = el.classList.contains('card-shape') 
+                        ? parseInt(el.closest('.cell-container').dataset.cell) 
+                        : null;
+                    const origin = el.classList.contains('card-shape') ? 'cell' : 'slot';
+                    this.addTouchListenersToElement(el, origin, cardId, boardIndex);
+                }
+            });
+        }, 500);
+    }
+
+    addTouchListenersToElement(element, origin, cardId, cellIndex = null) {
+        let startTimeout = null;
+        let startPos = { x: 0, y: 0 };
+        let isDragging = false;
+
+        const handleTouchStart = (e) => {
+            const touch = e.touches[0];
+            startPos = { x: touch.clientX, y: touch.clientY };
+            this.touchStartPos = { ...startPos };
+
+            // 长按计时器 (500ms)
+            startTimeout = setTimeout(() => {
+                isDragging = true;
+                this.startTouchDrag(element, origin, cardId, cellIndex, touch);
+            }, 500);
+
+            e.preventDefault();
+        };
+
+        const handleTouchMove = (e) => {
+            const touch = e.touches[0];
+            const dx = Math.abs(touch.clientX - startPos.x);
+            const dy = Math.abs(touch.clientY - startPos.y);
+
+            // 如果移动超过10px，取消长按
+            if ((dx > 10 || dy > 10) && !isDragging) {
+                clearTimeout(startTimeout);
+                return;
+            }
+
+            if (isDragging) {
+                e.preventDefault();
+                this.moveTouchDrag(touch);
+            }
+        };
+
+        const handleTouchEnd = (e) => {
+            clearTimeout(startTimeout);
+            
+            if (isDragging) {
+                e.preventDefault();
+                const touch = e.changedTouches[0];
+                this.endTouchDrag(touch);
+                isDragging = false;
+            }
+        };
+
+        element.addEventListener('touchstart', handleTouchStart, { passive: false });
+        element.addEventListener('touchmove', handleTouchMove, { passive: false });
+        element.addEventListener('touchend', handleTouchEnd, { passive: false });
+    }
+
+    startTouchDrag(element, origin, cardId, cellIndex, touch) {
+        this.touchDragging = true;
+        this.draggedCard = cardId;
+        this.dragOrigin = { type: origin, index: cellIndex };
+
+        // 创建 ghost 元素
+        const ghost = document.createElement('div');
+        ghost.className = 'touch-drag-ghost';
+        
+        const card = CARDS[cardId];
+        const rotatedShape = this.rotateShape(card.shape, this.cardRotations[cardId]);
+        
+        for (let row = 0; row < 3; row++) {
+            for (let col = 0; col < 3; col++) {
+                const cell = document.createElement('div');
+                cell.className = 'ghost-cell';
+                
+                const isPartOfShape = rotatedShape.some(pos => pos.row === row && pos.col === col);
+                if (isPartOfShape) {
+                    cell.style.background = card.color;
+                } else {
+                    cell.style.background = 'transparent';
+                }
+                
+                ghost.appendChild(cell);
+            }
+        }
+
+        // 设置 ghost 位置
+        const rect = element.getBoundingClientRect();
+        const ghostSize = Math.min(rect.width, rect.height);
+        
+        ghost.style.width = `${ghostSize}px`;
+        ghost.style.height = `${ghostSize}px`;
+        ghost.style.left = `${touch.clientX - ghostSize / 2}px`;
+        ghost.style.top = `${touch.clientY - ghostSize / 2}px`;
+        
+        document.body.appendChild(ghost);
+        this.touchGhostElement = ghost;
+
+        // 隐藏原始元素
+        element.style.opacity = '0.3';
+        this.touchDragElement = element;
+
+        // 添加放置目标的高亮
+        this.highlightDropTargets(true);
+    }
+
+    moveTouchDrag(touch) {
+        if (!this.touchGhostElement) return;
+
+        const ghostSize = this.touchGhostElement.offsetWidth;
+        this.touchGhostElement.style.left = `${touch.clientX - ghostSize / 2}px`;
+        this.touchGhostElement.style.top = `${touch.clientY - ghostSize / 2}px`;
+
+        // 检测当前悬停的目标
+        this.updateDropTargetHighlight(touch.clientX, touch.clientY);
+    }
+
+    endTouchDrag(touch) {
+        if (!this.touchDragging) return;
+
+        // 找到放置目标
+        const target = this.getDropTargetAt(touch.clientX, touch.clientY);
+
+        // 恢复原始元素
+        if (this.touchDragElement) {
+            this.touchDragElement.style.opacity = '';
+        }
+
+        // 移除 ghost
+        if (this.touchGhostElement) {
+            this.touchGhostElement.remove();
+            this.touchGhostElement = null;
+        }
+
+        // 移除目标高亮
+        this.highlightDropTargets(false);
+
+        // 执行放置逻辑
+        if (target) {
+            this.handleTouchDrop(target.type, target.index);
+        }
+
+        // 重置状态
+        this.touchDragging = false;
+        this.draggedCard = null;
+        this.dragOrigin = null;
+    }
+
+    highlightDropTargets(show) {
+        document.querySelectorAll('.card-slot').forEach(slot => {
+            if (show) {
+                slot.classList.add('drop-target-active');
+            } else {
+                slot.classList.remove('drop-target-active');
+            }
+        });
+
+        document.querySelectorAll('.cell-container').forEach(container => {
+            if (show) {
+                container.classList.add('drop-target-active');
+            } else {
+                container.classList.remove('drop-target-active');
+            }
+        });
+    }
+
+    updateDropTargetHighlight(x, y) {
+        const target = document.elementFromPoint(x, y);
+        
+        document.querySelectorAll('.drop-target-active').forEach(el => {
+            el.classList.remove('drop-target-active');
+        });
+
+        if (target) {
+            const slot = target.closest('.card-slot');
+            const container = target.closest('.cell-container');
+            
+            if (slot) slot.classList.add('drop-target-active');
+            if (container) container.classList.add('drop-target-active');
+        }
+    }
+
+    getDropTargetAt(x, y) {
+        const target = document.elementFromPoint(x, y);
+        
+        if (target) {
+            const slot = target.closest('.card-slot');
+            if (slot) {
+                return { type: 'slot', index: parseInt(slot.dataset.slot) };
+            }
+
+            const container = target.closest('.cell-container');
+            if (container) {
+                return { type: 'cell', index: parseInt(container.dataset.cell) };
+            }
+        }
+
+        return null;
+    }
+
+    handleTouchDrop(targetType, targetIndex) {
+        if (this.draggedCard === null) return;
+
+        const originType = this.dragOrigin.type;
+        const originIndex = this.dragOrigin.index;
+
+        if (originType === 'slot') {
+            if (targetType === 'cell') {
+                if (this.boardCards[targetIndex] === null) {
+                    this.boardCards[targetIndex] = this.draggedCard;
+                    this.cardPositions[this.draggedCard] = 'cell';
+                    this.moves++;
+                    this.updateUI();
+                    this.renderCardSlots();
+                    this.updateCardOverlay(targetIndex);
+                    this.setupTouchDrag(); // 重新添加触摸监听
+                }
+            }
+        } else {
+            if (targetType === 'slot') {
+                this.cardPositions[this.draggedCard] = 'slot';
+                this.boardCards[originIndex] = null;
+                this.moves++;
+                this.updateUI();
+                this.renderCardSlots();
+                this.updateCardOverlay(originIndex);
+                this.setupTouchDrag(); // 重新添加触摸监听
+            } else if (targetType === 'cell') {
+                if (targetIndex !== originIndex) {
+                    if (this.boardCards[targetIndex] === null) {
+                        this.boardCards[targetIndex] = this.draggedCard;
+                        this.boardCards[originIndex] = null;
+                        this.moves++;
+                        this.updateUI();
+                        this.updateCardOverlay(targetIndex);
+                        this.updateCardOverlay(originIndex);
+                    }
+                }
+            }
+        }
     }
 
     setupDragAndDrop() {
@@ -536,7 +822,82 @@ class Game {
 
     showHint() {
         const hint = LEVELS[this.currentLevel].hint;
-        this.showModal('💡', '提示', hint);
+        if (this.currentLevel === 0 || this.currentLevel === 1 || this.currentLevel === 2) {
+            this.showShapeHintModal(this.currentLevel);
+        } else {
+            this.showModal('💡', '提示', hint);
+        }
+    }
+
+    showShapeHintModal(level) {
+        const shapeHintGrid = document.getElementById('shapeHintGrid');
+        shapeHintGrid.innerHTML = '';
+
+        const shapeInfoList = {
+            0: [
+                { name: 'SHAPE_A', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_B', rotations: 2, label: '顺时针旋转 180 度' },
+                { name: 'SHAPE_C', rotations: 3, label: '顺时针旋转 270 度' },
+                { name: 'SHAPE_D', rotations: 0, label: '不旋转' }
+            ],
+            1: [
+                { name: 'SHAPE_A', rotations: 0, label: '不旋转' },
+                { name: 'SHAPE_B', rotations: 3, label: '顺时针旋转 270 度' },
+                { name: 'SHAPE_C', rotations: 3, label: '顺时针旋转 270 度' },
+                { name: 'SHAPE_D', rotations: 0, label: '不旋转' }
+            ],
+            2: [
+                { name: 'SHAPE_A', rotations: 0, label: '不旋转' },
+                { name: 'SHAPE_B', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_C', rotations: 1, label: '顺时针旋转 90 度' },
+                { name: 'SHAPE_D', rotations: 1, label: '顺时针旋转 90 度' }
+            ]
+        };
+
+        const shapeInfo = shapeInfoList[level];
+
+        shapeInfo.forEach((info, index) => {
+            const card = CARDS[index];
+            const rotatedShape = this.rotateShape(card.shape, info.rotations);
+
+            const item = document.createElement('div');
+            item.className = 'shape-hint-item';
+
+            const name = document.createElement('div');
+            name.className = 'shape-hint-name';
+            name.textContent = info.name;
+
+            const rotation = document.createElement('div');
+            rotation.className = 'shape-hint-rotation';
+            rotation.textContent = info.label;
+
+            const preview = document.createElement('div');
+            preview.className = 'shape-hint-preview';
+
+            for (let row = 0; row < 3; row++) {
+                for (let col = 0; col < 3; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'shape-hint-cell';
+
+                    const isPartOfShape = rotatedShape.some(pos => pos.row === row && pos.col === col);
+                    if (isPartOfShape) {
+                        cell.classList.add('filled');
+                        cell.style.background = card.color;
+                    } else {
+                        cell.style.background = 'transparent';
+                    }
+
+                    preview.appendChild(cell);
+                }
+            }
+
+            item.appendChild(name);
+            item.appendChild(rotation);
+            item.appendChild(preview);
+            shapeHintGrid.appendChild(item);
+        });
+
+        document.getElementById('shapeHintModal').classList.add('show');
     }
 
     resetLevel() {
