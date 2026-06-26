@@ -10,7 +10,7 @@
 
 body {
     font-family: 'ZCOOL KuaiLe', cursive, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(175deg, #FEF9F0 0%, #FDF3E3 25%, #FAF0DC 50%, #F8EDD8 75%, #FDF6EC 100%);
     min-height: 100vh;
     display: flex;
     justify-content: center;
@@ -27,10 +27,10 @@ body {
 }
 
 .game-container {
-    background: rgba(255, 255, 255, 0.95);
+    background: #FFFEFB;
     border-radius: 30px;
     padding: 30px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 6px 28px rgba(0, 0, 0, 0.10);
     max-width: 900px;
     width: 100%;
     position: relative;
@@ -46,7 +46,7 @@ body {
 }
 
 .level-info, .level-selector {
-    background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    background: linear-gradient(135deg, #E8F5E0 0%, #D9EDDB 100%);
     padding: 10px 20px;
     border-radius: 20px;
     font-size: 18px;
@@ -55,24 +55,49 @@ body {
     gap: 10px;
 }
 
+.back-btn {
+    background: linear-gradient(135deg, #F5EDE0 0%, #FDF6EC 100%);
+    border: 2px solid #C4823E;
+    color: #9A5F28;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 18px;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 12px rgba(196, 130, 62, 0.2);
+    touch-action: manipulation;
+}
+
+.back-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(196, 130, 62, 0.35);
+    background: linear-gradient(135deg, #F5EDE0 0%, #F0E0C8 100%);
+}
+
+.back-btn:active {
+    transform: translateY(0);
+}
+
 .level-label {
-    color: #555;
+    color: #6B5D50;
     font-weight: bold;
 }
 
 .level-number {
     font-size: 24px;
     font-weight: bold;
-    color: #ff6b6b;
+    color: #F0B93C;
 }
 
 .level-select {
     font-size: 16px;
     padding: 5px 10px;
     border-radius: 10px;
-    border: 2px solid #ff9966;
+    border: 2px solid #B8E69A;
     background: white;
-    color: #333;
+    color: #3D3027;
     cursor: pointer;
     font-weight: bold;
     outline: none;
@@ -82,22 +107,22 @@ body {
 }
 
 .level-select:hover {
-    border-color: #ff6b6b;
+    border-color: #7EC850;
 }
 
 .level-select:focus {
-    border-color: #764ba2;
-    box-shadow: 0 0 5px rgba(118, 75, 162, 0.3);
+    border-color: #5BA832;
+    box-shadow: 0 0 5px rgba(126, 200, 80, 0.3);
 }
 
 .game-title {
     font-size: 36px;
-    color: #764ba2;
-    text-shadow: 2px 2px 4px rgba(118, 75, 162, 0.3);
+    color: #3D3027;
+    text-shadow: 2px 2px 4px rgba(61, 48, 39, 0.2);
 }
 
 .target-panel {
-    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+    background: linear-gradient(135deg, #F5EDE0 0%, #FDF6EC 100%);
     border-radius: 20px;
     padding: 20px;
     margin-bottom: 20px;
@@ -106,7 +131,7 @@ body {
 
 .target-title {
     font-size: 20px;
-    color: #2d5a5a;
+    color: #3D3027;
     margin-bottom: 15px;
 }
 
@@ -143,22 +168,22 @@ body {
 
 .target-count {
     font-weight: bold;
-    color: #764ba2;
-    background: #f0e6ff;
+    color: #3D3027;
+    background: #FDE68A;
     padding: 5px 12px;
     border-radius: 10px;
 }
 
 .submit-btn {
-    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-    color: white;
+    background: linear-gradient(135deg, #F0B93C 0%, #E8A52A 50%, #D4951F 100%);
+    color: #3D2810;
     padding: 12px 40px;
     border-radius: 25px;
     font-size: 20px;
     cursor: pointer;
     display: inline-block;
     transition: all 0.3s;
-    box-shadow: 0 5px 20px rgba(56, 239, 125, 0.4);
+    box-shadow: 0 4px 16px rgba(210, 150, 40, 0.35);
     touch-action: manipulation;
     border: none;
     font-family: inherit;
@@ -167,7 +192,7 @@ body {
 
 .submit-btn:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 30px rgba(56, 239, 125, 0.5);
+    box-shadow: 0 8px 26px rgba(210, 150, 40, 0.5);
 }
 
 .submit-btn:active {
@@ -262,12 +287,12 @@ body {
 }
 
 .card-shape {
-    background: rgba(118, 75, 162, 0.85);
+    background: rgba(58, 125, 68, 0.85);
     border-radius: 8px;
     cursor: grab;
     pointer-events: auto;
     transition: all 0.3s;
-    box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+    box-shadow: 0 5px 15px rgba(58, 125, 68, 0.4);
     width: 100%;
     height: 100%;
     touch-action: none;
@@ -277,7 +302,7 @@ body {
 }
 
 .card-shape:hover {
-    background: rgba(118, 75, 162, 0.95);
+    background: rgba(58, 125, 68, 0.95);
 }
 
 .card-shape.dragging {
@@ -312,7 +337,7 @@ body {
 }
 
 .drop-target-active {
-    background: rgba(118, 75, 162, 0.3) !important;
+    background: rgba(58, 125, 68, 0.3) !important;
     transform: scale(1.05);
 }
 
@@ -329,7 +354,7 @@ body {
 .slot-title {
     text-align: center;
     font-size: 18px;
-    color: #764ba2;
+    color: #3D3027;
     margin-bottom: 15px;
 }
 
@@ -344,8 +369,8 @@ body {
 .card-slot {
     width: 150px;
     height: 150px;
-    background: rgba(118, 75, 162, 0.1);
-    border: 3px dashed #764ba2;
+    background: rgba(58, 125, 68, 0.1);
+    border: 3px dashed #3A7D44;
     border-radius: 15px;
     display: flex;
     justify-content: center;
@@ -355,19 +380,19 @@ body {
 }
 
 .card-slot:hover {
-    background: rgba(118, 75, 162, 0.2);
-    border-color: #9b59b6;
+    background: rgba(58, 125, 68, 0.2);
+    border-color: #6DB872;
 }
 
 .card-slot.drag-over {
-    background: rgba(118, 75, 162, 0.3);
-    border-color: #9b59b6;
+    background: rgba(58, 125, 68, 0.3);
+    border-color: #6DB872;
     transform: scale(1.1);
 }
 
 .card-slot.has-card {
     border-style: solid;
-    background: rgba(118, 75, 162, 0.15);
+    background: rgba(58, 125, 68, 0.15);
 }
 
 .slot-card {
@@ -444,7 +469,9 @@ body {
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(30, 20, 10, 0.55);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -460,13 +487,13 @@ body {
 }
 
 .modal-content {
-    background: white;
-    border-radius: 30px;
+    background: #FFFEFB;
+    border-radius: 22px;
     padding: 40px 50px;
     text-align: center;
     max-width: 400px;
     width: 90%;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.28);
     transform: scale(0.8);
     transition: transform 0.3s;
 }
@@ -482,20 +509,20 @@ body {
 
 .modal-title {
     font-size: 28px;
-    color: #764ba2;
+    color: #3D3027;
     margin-bottom: 15px;
 }
 
 .modal-message {
     font-size: 16px;
-    color: #666;
+    color: #6B5D50;
     margin-bottom: 25px;
 }
 
 .tutorial-content {
     text-align: left;
     font-size: 16px;
-    color: #666;
+    color: #6B5D50;
     line-height: 1.8;
     margin-bottom: 25px;
 }
@@ -505,8 +532,8 @@ body {
 }
 
 .modal-btn {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
+    background: linear-gradient(135deg, #F0B93C 0%, #E8A52A 50%, #D4951F 100%);
+    color: #3D2810;
     border: none;
     padding: 12px 40px;
     border-radius: 25px;
@@ -514,13 +541,13 @@ body {
     cursor: pointer;
     font-family: inherit;
     transition: all 0.3s;
-    box-shadow: 0 5px 20px rgba(118, 75, 162, 0.4);
+    box-shadow: 0 4px 16px rgba(210, 150, 40, 0.35);
     touch-action: manipulation;
 }
 
 .modal-btn:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 30px rgba(118, 75, 162, 0.5);
+    box-shadow: 0 8px 26px rgba(210, 150, 40, 0.5);
 }
 
 .shape-hint-content {
@@ -536,7 +563,7 @@ body {
 }
 
 .shape-hint-item {
-    background: #f8f9fa;
+    background: #F8F5F0;
     border-radius: 15px;
     padding: 15px;
     transition: transform 0.3s;
@@ -549,13 +576,13 @@ body {
 .shape-hint-name {
     font-size: 18px;
     font-weight: bold;
-    color: #764ba2;
+    color: #3D3027;
     margin-bottom: 10px;
 }
 
 .shape-hint-rotation {
     font-size: 14px;
-    color: #666;
+    color: #6B5D50;
     margin-bottom: 10px;
 }
 
@@ -567,7 +594,7 @@ body {
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(3, 1fr);
     gap: 3px;
-    background: white;
+    background: #FFFEFB;
     border-radius: 10px;
     padding: 5px;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
@@ -589,17 +616,17 @@ body {
 @keyframes pulse {
     0%, 100% {
         transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7);
+        box-shadow: 0 0 0 0 rgba(161, 61, 61, 0.7);
     }
     50% {
         transform: scale(1.1);
-        box-shadow: 0 0 0 10px rgba(255, 107, 107, 0);
+        box-shadow: 0 0 0 10px rgba(161, 61, 61, 0);
     }
 }
 
 .missing-animal {
-    border: 3px dashed #ff6b6b;
-    background: rgba(255, 107, 107, 0.1);
+    border: 3px dashed #A13D3D;
+    background: rgba(161, 61, 61, 0.1);
 }
 
 @media (max-width: 768px) {
@@ -633,6 +660,13 @@ body {
         border-radius: 10px;
         font-size: 12px;
         gap: 4px;
+    }
+
+    .back-btn {
+        padding: 4px 10px;
+        border-radius: 10px;
+        font-size: 12px;
+        border-width: 1.5px;
     }
 
     .level-select {

@@ -49,10 +49,10 @@ const CARD_SHAPES = {
 };
 
 const CARDS = [
-    { id: 0, name: 'SHAPE_A', shape: CARD_SHAPES.SHAPE_A, color: '#ff6b6b' },
-    { id: 1, name: 'SHAPE_B', shape: CARD_SHAPES.SHAPE_B, color: '#4ecdc4' },
-    { id: 2, name: 'SHAPE_C', shape: CARD_SHAPES.SHAPE_C, color: '#ffe66d' },
-    { id: 3, name: 'SHAPE_D', shape: CARD_SHAPES.SHAPE_D, color: '#a29bfe' }
+    { id: 0, name: 'SHAPE_A', shape: CARD_SHAPES.SHAPE_A, color: '#A13D3D' },
+    { id: 1, name: 'SHAPE_B', shape: CARD_SHAPES.SHAPE_B, color: '#3A7D44' },
+    { id: 2, name: 'SHAPE_C', shape: CARD_SHAPES.SHAPE_C, color: '#F0B93C' },
+    { id: 3, name: 'SHAPE_D', shape: CARD_SHAPES.SHAPE_D, color: '#C4823E' }
 ];
 
 const COMMON_BOARDS = [
@@ -233,13 +233,31 @@ class Game {
     showTutorial() {
         const tutorialModal = document.getElementById('tutorialModal');
         const tutorialBtn = document.getElementById('tutorialBtn');
-        
-        tutorialModal.classList.add('show');
-        
-        tutorialBtn.addEventListener('click', () => {
+
+        // 读取关卡：优先从 sessionStorage 获取，其次从 URL 参数
+        let levelParam = parseInt(sessionStorage.getItem('selectedLevel'));
+        if (isNaN(levelParam)) {
+            const params = new URLSearchParams(window.location.search);
+            levelParam = parseInt(params.get('level'));
+        }
+        sessionStorage.removeItem('selectedLevel');
+        const startLevel = (!isNaN(levelParam) && levelParam >= 1 && levelParam <= 20) ? levelParam - 1 : 0;
+
+        const onTutorialClose = () => {
             tutorialModal.classList.remove('show');
-            this.loadLevel(0);
-        });
+            this.loadLevel(startLevel);
+        };
+
+        // 仅首次访问时显示教程
+        if (!localStorage.getItem('tutorialShown')) {
+            tutorialModal.classList.add('show');
+            tutorialBtn.addEventListener('click', () => {
+                localStorage.setItem('tutorialShown', '1');
+                onTutorialClose();
+            }, { once: true });
+        } else {
+            onTutorialClose();
+        }
     }
 
     setupEventListeners() {
@@ -254,6 +272,11 @@ class Game {
         document.getElementById('hintBtn').addEventListener('click', () => this.showHint());
         document.getElementById('submitBtn').addEventListener('click', () => this.checkAnswer());
         document.getElementById('nextLevelBtn').addEventListener('click', () => this.nextLevel());
+
+        // 返回首页
+        document.getElementById('backBtn').addEventListener('click', () => {
+            window.location.href = 'homePage.html';
+        });
         
         const modalBtn = document.getElementById('modalBtn');
         modalBtn.addEventListener('click', () => {
@@ -263,13 +286,6 @@ class Game {
         const shapeHintCloseBtn = document.getElementById('shapeHintCloseBtn');
         shapeHintCloseBtn.addEventListener('click', () => {
             document.getElementById('shapeHintModal').classList.remove('show');
-        });
-
-        // 关卡选择
-        const levelSelect = document.getElementById('levelSelect');
-        levelSelect.addEventListener('change', (e) => {
-            const selectedLevel = parseInt(e.target.value);
-            this.loadLevel(selectedLevel);
         });
 
         this.setupDragAndDrop();
@@ -827,12 +843,6 @@ class Game {
         document.querySelector('.level-number').textContent = this.currentLevel + 1;
         document.getElementById('nextLevelBtn').style.display = 'none';
         document.getElementById('submitBtn').style.display = 'inline-block';
-
-        // 同步关卡选择器的值
-        const levelSelect = document.getElementById('levelSelect');
-        if (levelSelect.value !== String(this.currentLevel)) {
-            levelSelect.value = this.currentLevel;
-        }
     }
 
     renderBoards() {

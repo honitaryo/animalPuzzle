@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🦁 动物迷踪 - 首页</title>
+    <link rel="stylesheet" href="homePage.css">
+</head>
+<body>
+
+    <!-- 背景装饰 -->
+    <div class="bg-circle c1"></div>
+    <div class="bg-circle c2"></div>
+    <div class="bg-circle c3"></div>
+    <div class="bg-circle c4"></div>
+    <div class="firefly f1"></div>
+    <div class="firefly f2"></div>
+    <div class="firefly f3"></div>
+    <div class="firefly f4"></div>
+    <div class="firefly f5"></div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"><span class="toast-icon"></span><span id="toastMsg"></span></div>
+
+    <!-- 主容器 -->
+    <div class="main-container">
+        <!-- 标题 -->
+        <div class="header">
+            <span class="title-icon">🦁</span>
+            <div class="title-text">动 物 迷 踪</div>
+            <div class="title-sub">ANIMAL PUZZLE</div>
+        </div>
+
+        <!-- 顶部按钮 -->
+        <div class="top-buttons">
+            <button class="btn-continue" id="btnContinue" title="继续上次进度">
+                <span class="btn-continue-icon">▶</span> 继 续
+            </button>
+            <button class="btn-settings" id="btnSettings" title="设置">⚙️</button>
+        </div>
+
+        <!-- 等级卡片 -->
+        <div class="level-cards" id="levelCards">
+            <!-- 由JS动态渲染 -->
+        </div>
+    </div>
+
+    <!-- 关卡选择弹窗 -->
+    <div class="modal-overlay" id="levelModalOverlay">
+        <div class="modal" id="levelModal">
+            <div class="modal-header">
+                <div class="modal-title-row">
+                    <span class="modal-icon" id="modalIcon">🌱</span>
+                    <span class="modal-title" id="modalTitle">草原新手</span>
+                </div>
+                <button class="modal-close" id="modalClose">✕</button>
+            </div>
+            <div class="level-grid" id="levelGrid"></div>
+            <div class="modal-hint" id="modalHint">点击关卡编号进入游戏</div>
+        </div>
+    </div>
+
+    <!-- 设置弹窗 -->
+    <div class="modal-overlay" id="settingsOverlay">
+        <div class="modal" id="settingsModal">
+            <div class="modal-header">
+                <div class="modal-title-row">
+                    <span class="modal-icon">⚙️</span>
+                    <span class="modal-title">设 置</span>
+                </div>
+                <button class="modal-close" id="settingsClose">✕</button>
+            </div>
+            <div class="setting-row">
+                <div>
+                    <div class="setting-label">🔊 音效</div>
+                    <div class="setting-desc">游戏操作音效</div>
+                </div>
+                <button class="toggle-switch on" id="toggleSfx"></button>
+            </div>
+            <div class="setting-row">
+                <div>
+                    <div class="setting-label">🎵 背景音乐</div>
+                    <div class="setting-desc">轻松的自然旋律</div>
+                </div>
+                <button class="toggle-switch on" id="toggleBgm"></button>
+            </div>
+            <div class="setting-row" style="border-bottom: none;">
+                <div>
+                    <div class="setting-label">🗑️ 重置进度</div>
+                    <div class="setting-desc">清除所有通关记录</div>
+                </div>
+            </div>
+            <button class="btn-danger" id="btnReset">重置所有进度</button>
+            <div class="confirm-buttons" id="confirmButtons" style="display: none;">
+                <button class="btn-confirm-no" id="btnCancelReset">取消</button>
+                <button class="btn-confirm-yes" id="btnConfirmReset">确认重置</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="homePage.js"></script>
+</body>
+</html>
