@@ -826,7 +826,8 @@ class Game {
     updateUI() {
         document.querySelector('.level-number').textContent = this.currentLevel + 1;
         document.getElementById('nextLevelBtn').style.display = 'none';
-        
+        document.getElementById('submitBtn').style.display = 'inline-block';
+
         // 同步关卡选择器的值
         const levelSelect = document.getElementById('levelSelect');
         if (levelSelect.value !== String(this.currentLevel)) {
@@ -1094,6 +1095,7 @@ class Game {
         if (isCorrect) {
             this.showModal('🎉', '恭喜过关！', `用了 ${this.moves} 步完成！`);
             document.getElementById('nextLevelBtn').style.display = 'inline-block';
+            document.getElementById('submitBtn').style.display = 'none';
         } else {
             this.showModal('😢', '不匹配', '可见的动物数量与目标不一致，请重试！');
             this.highlightDifferences(visibleAnimals, target);
