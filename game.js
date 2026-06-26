@@ -282,6 +282,16 @@ class Game {
             clearInterval(this.touchDragInterval);
         }
 
+        // 检测是否为触摸设备
+        const isTouchDevice = ('ontouchstart' in window) || 
+                              (navigator.maxTouchPoints > 0) || 
+                              (navigator.msMaxTouchPoints > 0);
+
+        // 非触摸设备不启用 touch 拖拽
+        if (!isTouchDevice) {
+            return;
+        }
+
         // 监听所有可能的拖拽元素
         const addTouchListeners = () => {
             // 卡片槽中的卡片
@@ -341,6 +351,7 @@ class Game {
         let startTimeout = null;
         let startPos = { x: 0, y: 0 };
         let isDragging = false;
+        let touchStartTime = 0;
 
         // 阻止右键菜单
         element.addEventListener('contextmenu', (e) => {
@@ -352,8 +363,9 @@ class Game {
             const touch = e.touches[0];
             startPos = { x: touch.clientX, y: touch.clientY };
             this.touchStartPos = { ...startPos };
+            touchStartTime = Date.now();
 
-            // 长按计时器 (500ms)
+            // 长按计时器 (200ms 后开始拖拽)
             startTimeout = setTimeout(() => {
                 isDragging = true;
                 this.startTouchDrag(element, origin, cardId, cellIndex, touch);
@@ -367,10 +379,11 @@ class Game {
             const dx = Math.abs(touch.clientX - startPos.x);
             const dy = Math.abs(touch.clientY - startPos.y);
 
-            // 如果移动超过10px，取消长按
+            // 移动超过10px，立即开始拖拽
             if ((dx > 10 || dy > 10) && !isDragging) {
                 clearTimeout(startTimeout);
-                return;
+                isDragging = true;
+                this.startTouchDrag(element, origin, cardId, cellIndex, touch);
             }
 
             if (isDragging) {
@@ -384,14 +397,21 @@ class Game {
             
             if (isDragging) {
                 e.preventDefault();
-                const touch = e.changedTouches[0];
+                e.stopPropagation();
+                let touch = null;
+                if (e.changedTouches && e.changedTouches.length > 0) {
+                    touch = e.changedTouches[0];
+                } else if (this.lastTouchPos) {
+                    touch = { clientX: this.lastTouchPos.x, clientY: this.lastTouchPos.y };
+                }
                 this.endTouchDrag(touch);
                 isDragging = false;
             } else {
-                // 短按触发旋转，并阻止click事件
+                // 10ms 内按下抬起 → 点击（旋转卡片）
+                const elapsed = Date.now() - touchStartTime;
                 const dx = Math.abs(this.touchStartPos.x - (e.changedTouches[0]?.clientX || this.touchStartPos.x));
                 const dy = Math.abs(this.touchStartPos.y - (e.changedTouches[0]?.clientY || this.touchStartPos.y));
-                if (dx < 10 && dy < 10) {
+                if (elapsed < 10 && dx < 10 && dy < 10) {
                     e.preventDefault();
                     this.rotateCard(cardId);
                 }
@@ -492,6 +512,9 @@ class Game {
         this.touchGhostElement.style.left = `${touch.clientX - ghostSize / 2}px`;
         this.touchGhostElement.style.top = `${touch.clientY - ghostSize / 2}px`;
 
+        // 记录最后已知的触摸位置（用于 touchend 时可能没有坐标的情况）
+        this.lastTouchPos = { x: touch.clientX, y: touch.clientY };
+
         // 检测当前悬停的目标
         this.updateDropTargetHighlight(touch.clientX, touch.clientY);
     }
@@ -499,8 +522,21 @@ class Game {
     endTouchDrag(touch) {
         if (!this.touchDragging) return;
 
+        // 兼容 Edge 移动端：touchend 时可能没有 clientX/Y
+        let clientX, clientY;
+        if (touch && (touch.clientX !== undefined || touch.clientX === 0)) {
+            clientX = touch.clientX;
+            clientY = touch.clientY;
+        } else if (this.lastTouchPos) {
+            clientX = this.lastTouchPos.x;
+            clientY = this.lastTouchPos.y;
+        } else {
+            clientX = 0;
+            clientY = 0;
+        }
+
         // 找到放置目标
-        const target = this.getDropTargetAt(touch.clientX, touch.clientY);
+        const target = this.getDropTargetAt(clientX, clientY);
 
         // 恢复原始元素
         if (this.touchDragElement) {
@@ -526,9 +562,17 @@ class Game {
         // 移除目标高亮
         this.highlightDropTargets(false);
 
+        // 阻止后续的 click 事件触发 rotateCard
+        if (this.touchDragElement) {
+            this.suppressClick(this.touchDragElement);
+        }
+
         // 执行放置逻辑
         if (target) {
             this.handleTouchDrop(target.type, target.index);
+        } else {
+            // 清理可能残留的拖拽状态
+            this.touchDragElement = null;
         }
 
         // 重置状态
@@ -540,19 +584,38 @@ class Game {
     cleanupTouchDrag() {
         // 移除所有ghost元素
         document.querySelectorAll('.touch-drag-ghost').forEach(ghost => ghost.remove());
-        
+
         // 恢复可能残留的原始元素透明度
         this.restoreDragElementOpacity();
-        
+
         // 移除目标高亮
         this.highlightDropTargets(false);
-        
+
         // 重置状态
         this.touchDragging = false;
         this.touchDragElement = null;
         this.touchGhostElement = null;
         this.draggedCard = null;
         this.dragOrigin = null;
+    }
+
+    // 阻止 touchend 后浏览器自动触发的 click 事件
+    suppressClick(element) {
+        if (!element) return;
+
+        const handler = (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            element.removeEventListener('click', handler, true);
+        };
+
+        // 使用 capture 阶段拦截
+        element.addEventListener('click', handler, true);
+
+        // 400ms 后清理
+        setTimeout(() => {
+            element.removeEventListener('click', handler, true);
+        }, 400);
     }
 
     // 恢复拖拽元素的透明度
@@ -627,21 +690,61 @@ class Game {
     }
 
     getDropTargetAt(x, y) {
-        const target = document.elementFromPoint(x, y);
+        // 临时隐藏 ghost 元素以避免影响元素检测
+        const ghosts = document.querySelectorAll('.touch-drag-ghost');
+        const originalDisplay = [];
+        ghosts.forEach((g, i) => {
+            originalDisplay[i] = g.style.display;
+            g.style.display = 'none';
+        });
         
-        if (target) {
-            const slot = target.closest('.card-slot');
-            if (slot) {
-                return { type: 'slot', index: parseInt(slot.dataset.slot) };
-            }
+        let target = null;
+        try {
+            // 先尝试使用 elementsFromPoint 获取所有元素
+            const elements = document.elementsFromPoint(x, y);
+            
+            if (elements && elements.length > 0) {
+                // 遍历所有元素找到第一个有效的放置目标
+                for (const el of elements) {
+                    const slot = el.closest('.card-slot');
+                    if (slot && slot.dataset.slot !== undefined) {
+                        target = { type: 'slot', index: parseInt(slot.dataset.slot) };
+                        break;
+                    }
 
-            const container = target.closest('.cell-container');
-            if (container) {
-                return { type: 'cell', index: parseInt(container.dataset.cell) };
+                    const container = el.closest('.cell-container');
+                    if (container && container.dataset.cell !== undefined) {
+                        target = { type: 'cell', index: parseInt(container.dataset.cell) };
+                        break;
+                    }
+                }
             }
+            
+            // 回退方案：使用 elementFromPoint
+            if (!target) {
+                const el = document.elementFromPoint(x, y);
+                if (el) {
+                    const slot = el.closest('.card-slot');
+                    if (slot && slot.dataset.slot !== undefined) {
+                        target = { type: 'slot', index: parseInt(slot.dataset.slot) };
+                    } else {
+                        const container = el.closest('.cell-container');
+                        if (container && container.dataset.cell !== undefined) {
+                            target = { type: 'cell', index: parseInt(container.dataset.cell) };
+                        }
+                    }
+                }
+            }
+        } catch (e) {
+            console.warn('getDropTargetAt error:', e);
+        } finally {
+            // 恢复 ghost 元素显示
+            ghosts.forEach((g, i) => {
+                g.style.display = originalDisplay[i] || '';
+            });
         }
 
-        return null;
+        return target;
     }
 
     handleTouchDrop(targetType, targetIndex) {
