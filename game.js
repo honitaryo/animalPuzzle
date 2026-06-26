@@ -277,6 +277,11 @@ class Game {
     }
 
     setupTouchDrag() {
+        // 清理旧的interval
+        if (this.touchDragInterval) {
+            clearInterval(this.touchDragInterval);
+        }
+
         // 监听所有可能的拖拽元素
         const addTouchListeners = () => {
             // 卡片槽中的卡片
@@ -301,31 +306,30 @@ class Game {
         addTouchListeners();
 
         // 定期检查并清理可能残留的ghost元素
-        setInterval(() => {
-            // 清理ghost
-            this.forceCleanupGhost();
-            
+        this.touchDragInterval = setInterval(() => {
+            // 只在非拖拽状态下清理ghost
+            this.safeCleanupGhost();
+
             // 重新添加可能缺失的触摸监听器
             document.querySelectorAll('.slot-card, .card-shape').forEach(el => {
                 if (!el.dataset.touchListenersAttached) {
                     const cardId = parseInt(el.dataset.cardId);
                     let boardIndex = null;
                     let origin = 'slot';
-                    
+
                     if (el.classList.contains('card-shape')) {
                         origin = 'cell';
-                        // card-shape在card-overlay中，card-overlay在cell-container中
                         const overlay = el.closest('.card-overlay');
                         if (overlay) {
-                            const overlayId = overlay.id; // cardOverlay0, cardOverlay1, etc.
+                            const overlayId = overlay.id;
                             boardIndex = parseInt(overlayId.replace('cardOverlay', ''));
                         }
                     }
-                    
+
                     this.addTouchListenersToElement(el, origin, cardId, boardIndex);
                 }
             });
-        }, 1000); // 每秒检查一次
+        }, 1000);
     }
 
     addTouchListenersToElement(element, origin, cardId, cellIndex = null) {
@@ -337,6 +341,12 @@ class Game {
         let startTimeout = null;
         let startPos = { x: 0, y: 0 };
         let isDragging = false;
+
+        // 阻止右键菜单
+        element.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            return false;
+        });
 
         const handleTouchStart = (e) => {
             const touch = e.touches[0];
@@ -386,9 +396,6 @@ class Game {
                     this.rotateCard(cardId);
                 }
             }
-            
-            // 确保清理任何可能残留的ghost
-            this.forceCleanupGhost();
         };
 
         const handleTouchCancel = (e) => {
@@ -460,7 +467,18 @@ class Game {
         this.touchGhostElement = ghost;
 
         // 隐藏原始元素
-        element.style.opacity = '0.3';
+        if (origin === 'cell') {
+            // 棋盘上的遮板：设置整个遮板的所有小格为半透明
+            const overlay = element.closest('.card-overlay');
+            if (overlay) {
+                overlay.querySelectorAll('.card-shape').forEach(s => {
+                    s.style.opacity = '0.3';
+                });
+            }
+        } else {
+            // 卡片库中的卡片：只设置单个元素
+            element.style.opacity = '0.3';
+        }
         this.touchDragElement = element;
 
         // 添加放置目标的高亮
@@ -486,7 +504,17 @@ class Game {
 
         // 恢复原始元素
         if (this.touchDragElement) {
-            this.touchDragElement.style.opacity = '';
+            const origin = this.dragOrigin?.type;
+            if (origin === 'cell') {
+                const overlay = this.touchDragElement.closest('.card-overlay');
+                if (overlay) {
+                    overlay.querySelectorAll('.card-shape').forEach(s => {
+                        s.style.opacity = '';
+                    });
+                }
+            } else {
+                this.touchDragElement.style.opacity = '';
+            }
         }
 
         // 移除 ghost
@@ -514,9 +542,7 @@ class Game {
         document.querySelectorAll('.touch-drag-ghost').forEach(ghost => ghost.remove());
         
         // 恢复可能残留的原始元素透明度
-        if (this.touchDragElement) {
-            this.touchDragElement.style.opacity = '';
-        }
+        this.restoreDragElementOpacity();
         
         // 移除目标高亮
         this.highlightDropTargets(false);
@@ -529,16 +555,41 @@ class Game {
         this.dragOrigin = null;
     }
 
+    // 恢复拖拽元素的透明度
+    restoreDragElementOpacity() {
+        if (this.touchDragElement) {
+            const origin = this.dragOrigin?.type;
+            if (origin === 'cell') {
+                // 棋盘上的遮板：恢复整个遮板的所有小格
+                const overlay = this.touchDragElement.closest('.card-overlay');
+                if (overlay) {
+                    overlay.querySelectorAll('.card-shape').forEach(s => {
+                        s.style.opacity = '';
+                    });
+                }
+            } else {
+                this.touchDragElement.style.opacity = '';
+            }
+        }
+    }
+
     // 强制清理ghost元素，不依赖状态
     forceCleanupGhost() {
         document.querySelectorAll('.touch-drag-ghost').forEach(ghost => ghost.remove());
-        if (this.touchDragElement) {
-            this.touchDragElement.style.opacity = '';
-            this.touchDragElement = null;
-        }
+        this.restoreDragElementOpacity();
+        this.touchDragElement = null;
         this.touchGhostElement = null;
         this.touchDragging = false;
+        this.draggedCard = null;
+        this.dragOrigin = null;
         this.highlightDropTargets(false);
+    }
+
+    // 安全清理ghost：只在非拖拽状态下清理
+    safeCleanupGhost() {
+        if (!this.touchDragging) {
+            this.forceCleanupGhost();
+        }
     }
 
     highlightDropTargets(show) {
@@ -608,7 +659,6 @@ class Game {
                     this.updateUI();
                     this.renderCardSlots();
                     this.updateCardOverlay(targetIndex);
-                    this.setupTouchDrag(); // 重新添加触摸监听
                 }
             }
         } else {
@@ -619,7 +669,6 @@ class Game {
                 this.updateUI();
                 this.renderCardSlots();
                 this.updateCardOverlay(originIndex);
-                this.setupTouchDrag(); // 重新添加触摸监听
             } else if (targetType === 'cell') {
                 if (targetIndex !== originIndex) {
                     if (this.boardCards[targetIndex] === null) {
@@ -633,6 +682,8 @@ class Game {
                 }
             }
         }
+
+        setTimeout(() => this.setupTouchDrag(), 50);
     }
 
     setupDragAndDrop() {
