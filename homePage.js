@@ -5,22 +5,27 @@
     const levelConfig = [
         { id: 1, name: '草原新手', icon: '🌱', animal: '🦁', colorClass: 'grass',
             badgeClass: 'badge-grass', progressClass: 'progress-grass',
-            iconBgColor: '#E8F5E0', desc: '1种目标动物 · 入门引导' },
+            iconBgColor: '#E8F5E0', desc: '1种目标动物 · 入门引导', page: 'beginner.html' },
         { id: 2, name: '丛林探索', icon: '🌿', animal: '🐅', colorClass: 'jungle',
             badgeClass: 'badge-jungle', progressClass: 'progress-jungle',
-            iconBgColor: '#D9EDDB', desc: '1-2种目标动物 · 策略初显' },
+            iconBgColor: '#D9EDDB', desc: '1-2种目标动物 · 策略初显', page: 'adept.html' },
         { id: 3, name: '沼泽挑战', icon: '🍂', animal: '🦏', colorClass: 'swamp',
             badgeClass: 'badge-swamp', progressClass: 'progress-swamp',
-            iconBgColor: '#F5EDE0', desc: '2-3种目标动物 · 空格干扰' },
+            iconBgColor: '#F5EDE0', desc: '2-3种目标动物 · 空格干扰', page: 'pro.html' },
         { id: 4, name: '荒野大师', icon: '🔥', animal: '🐘', colorClass: 'wild',
             badgeClass: 'badge-wild', progressClass: 'progress-wild',
-            iconBgColor: '#F5E0E0', desc: '3种以上目标动物 · 极限挑战' },
+            iconBgColor: '#F5E0E0', desc: '3种以上目标动物 · 极限挑战', page: 'expert.html' },
     ];
+
+    function getPageByLevelId(levelId) {
+        const cfg = levelConfig.find(c => c.id === levelId);
+        return cfg ? cfg.page : 'beginner.html';
+    }
 
     // 模拟用户进度数据
     let userProgress = {
         // levelId -> 已通关关卡数
-        1: 6, // 草原新手：已通6关，第7关可玩
+        1: 19, // 草原新手：已通6关，第7关可玩
         2: 2, // 丛林探索：已通2关，第3关可玩
         3: 0, // 沼泽挑战：未解锁
         4: 0, // 荒野大师：未解锁
@@ -153,8 +158,8 @@
                     const lv = levelConfig.find(l => l.id === levelId);
                     const prevLv = levelConfig.find(l => l.id === levelId - 1);
                     const lockMsg = prevLv ?
-                        `🔒 需通关「${prevLv.name}」全部${TOTAL_LEVELS}关后解锁` :
-                        '🔒 未解锁';
+                        ` 需通关「${prevLv.name}」全部${TOTAL_LEVELS}关后解锁` :
+                        ' 未解锁';
                     showToast(lockMsg, '🔒');
                     // 卡片轻微抖动
                     this.style.animation = 'none';
@@ -228,12 +233,12 @@
                 const state = this.dataset.cellState;
                 const lvlNum = parseInt(this.dataset.levelNum);
                 if (state === 'locked') {
-                    showToast(`🔒 第${lvlNum}关尚未解锁`, '🔒');
+                    showToast(` 第${lvlNum}关尚未解锁`, '🔒');
                     return;
                 }
                 // 跳转到游戏页对应关卡
                 sessionStorage.setItem('selectedLevel', lvlNum);
-                window.location.href = 'index.html';
+                window.location.href = getPageByLevelId(currentModalLevelId);
             });
         });
     }
