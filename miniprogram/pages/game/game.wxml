@@ -1,0 +1,176 @@
+<view class="game-container">
+  <view class="target-panel">
+    <text class="target-title">🎯 目标</text>
+    <view class="target-list">
+      <view wx:for="{{targetAnimals}}" wx:key="animal" class="target-item {{item.matched ? 'matched' : ''}}">
+        <text class="target-animal">{{item.emoji}}</text>
+        <text class="target-count">{{item.count}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="game-board">
+    <view class="board-grid">
+      <view 
+        wx:for="{{boardsData}}" 
+        wx:key="boardIndex"
+        class="board-cell {{selectedBoard === item.boardIndex ? 'selected' : ''}} {{item.dropTarget ? 'drop-target-active' : ''}}"
+        data-board-index="{{item.boardIndex}}"
+        bindtap="handleBoardTap"
+        bindtouchstart="handleBoardTouchStart"
+        bindtouchmove="handleBoardTouchMove"
+        bindtouchend="handleBoardTouchEnd"
+      >
+        <view class="cell-grid">
+          <view 
+            wx:for="{{item.cells}}" 
+            wx:for-item="cell" 
+            wx:for-index="cellIdx"
+            wx:key="cellIdx"
+            class="small-cell {{cell.isEmpty ? 'empty' : ''}} {{cell.isHidden ? 'hidden' : ''}}"
+          >
+            {{cell.emoji}}
+          </view>
+        </view>
+        
+        <view wx:if="{{item.cardId !== null}}" class="card-on-board {{item.isDraggingFromHere ? 'dragging' : ''}}" 
+          catchtouchstart="handleCardTouchStart"
+          catchtouchmove="handleCardTouchMove"
+          catchtouchend="handleCardTouchEnd"
+          data-board-index="{{item.boardIndex}}"
+        >
+          <view 
+            class="board-card-shape"
+            style="--card-color: {{item.cardColor}}; transform: rotate({{item.cardRotation}}deg);"
+          >
+            <view 
+              wx:for="{{item.shapeCells}}" 
+              wx:for-item="shapeCell"
+              wx:key="shapeIdx"
+              class="shape-cell"
+              style="top: {{shapeCell.top}}%; left: {{shapeCell.left}}%;"
+            ></view>
+          </view>
+          <view class="card-badge">{{item.cardLabel}}</view>
+        </view>
+        
+        <view wx:if="{{item.cardId === null && selectedCard !== null}}" class="board-placeholder">
+          <text class="placeholder-text">+</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card-slots-section">
+    <text class="slots-title">🎴 卡片库</text>
+    <view class="card-slots">
+      <view 
+        wx:for="{{slotCardsData}}" 
+        wx:key="id"
+        class="slot-card {{selectedCard === item.id ? 'selected' : ''}} {{item.inSlot ? '' : 'used'}} {{item.dropTarget ? 'drop-target-active' : ''}}"
+        data-card-id="{{item.id}}"
+        catchtouchstart="handleSlotTouchStart"
+        catchtouchmove="handleSlotTouchMove"
+        catchtouchend="handleSlotTouchEnd"
+      >
+        <view class="slot-card-shape" style="--card-color: {{item.color}};">
+          <view 
+            wx:for="{{item.shapeCells}}" 
+            wx:for-item="shapeCell"
+            wx:key="shapeIdx2"
+            class="shape-cell"
+            style="top: {{shapeCell.top}}%; left: {{shapeCell.left}}%;"
+          ></view>
+        </view>
+        <text class="slot-card-label">{{item.label}}</text>
+      </view>
+    </view>
+    <view class="slots-hint" wx:if="{{selectedCard !== null}}">
+      💡 点击已放置的卡片旋转，或拖拽卡片到空位
+    </view>
+    <view class="slots-hint" wx:else>
+      💡 点击卡片旋转，拖拽卡片到棋盘放置
+    </view>
+  </view>
+
+  <view class="control-panel">
+    <view class="control-btn" bindtap="handleReset">
+      <text class="btn-icon">🔄</text>
+      <text class="btn-text">重置</text>
+    </view>
+    <view class="control-btn" bindtap="handleHint">
+      <text class="btn-icon">💡</text>
+      <text class="btn-text">提示</text>
+    </view>
+    <view class="submit-btn {{canSubmit ? '' : 'disabled'}}" bindtap="handleSubmit">
+      <text class="submit-text">提交答案</text>
+    </view>
+  </view>
+
+  <view class="modal-overlay {{showModal ? 'show' : ''}}" bindtap="closeModal">
+    <view class="modal-content" catchtap="stopPropagation">
+      <text class="modal-icon">{{modalIcon}}</text>
+      <text class="modal-title">{{modalTitle}}</text>
+      <text class="modal-message">{{modalMessage}}</text>
+      <view class="modal-buttons">
+        <view wx:if="{{showNextBtn}}" class="modal-btn primary" bindtap="handleNext">下一关 →</view>
+        <view class="modal-btn secondary" bindtap="closeModal">确定</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="hint-modal-overlay {{showHintModal ? 'show' : ''}}" bindtap="closeHintModal">
+    <view class="hint-modal" catchtap="stopPropagation">
+      <text class="hint-title">💡 形状提示</text>
+      <view class="hint-grid">
+        <view wx:for="{{hintShapes}}" wx:key="name" class="hint-item">
+          <view class="hint-card" style="--card-color: {{item.color}};">
+            <view class="hint-shape" style="transform: rotate({{item.rotation}}deg);">
+              <view 
+                wx:for="{{item.shapeCells}}" 
+                wx:for-item="shapeCell"
+                wx:key="shapeIdx3"
+                class="shape-cell"
+                style="top: {{shapeCell.top}}%; left: {{shapeCell.left}}%;"
+              ></view>
+            </view>
+          </view>
+          <text class="hint-name">{{item.name}}</text>
+          <text class="hint-rotation">{{item.rotationText}}</text>
+        </view>
+      </view>
+      <view class="hint-close" bindtap="closeHintModal">关闭</view>
+    </view>
+  </view>
+
+  <view class="tutorial-modal {{showTutorial ? 'show' : ''}}">
+    <view class="tutorial-content">
+      <text class="tutorial-icon">🦁</text>
+      <text class="tutorial-title">欢迎来到动物迷踪！</text>
+      <view class="tutorial-text">
+        <text>🎯 目标：让可见动物与上方目标一致</text>
+        <text>👆 点击卡片旋转90°，拖拽卡片到棋盘放置</text>
+        <text>↩️ 拖拽棋盘上的卡片可移回卡槽</text>
+      </view>
+      <view class="tutorial-btn" bindtap="closeTutorial">开始游戏</view>
+    </view>
+  </view>
+
+  <view class="toast {{showToast ? 'show' : ''}}">
+    <text class="toast-icon">{{toastIcon}}</text>
+    <text class="toast-msg">{{toastMsg}}</text>
+  </view>
+
+  <view wx:if="{{isDragging}}" class="drag-ghost" 
+    style="left: {{dragGhostX}}px; top: {{dragGhostY}}px; width: {{dragGhostSize}}px; height: {{dragGhostSize}}px;">
+    <view class="ghost-card-shape" style="--card-color: {{dragCardColor}}; transform: rotate({{dragCardRotation}}deg);">
+      <view 
+        wx:for="{{dragShapeCells}}" 
+        wx:for-item="shapeCell"
+        wx:key="ghostShapeIdx"
+        class="shape-cell"
+        style="top: {{shapeCell.top}}%; left: {{shapeCell.left}}%;"
+      ></view>
+    </view>
+  </view>
+</view>

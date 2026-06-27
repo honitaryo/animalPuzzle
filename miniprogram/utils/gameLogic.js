@@ -1,0 +1,293 @@
+const ANIMALS = {
+  LION: '🦁',
+  RHINO: '🦏',
+  TIGER: '🐯',
+  ELEPHANT: '🐘',
+  ZEBRA: '🦓',
+  GAZELLE: '🦌',
+  EMPTY: ''
+};
+
+const ANIMAL_KEYS = ['LION', 'RHINO', 'TIGER', 'ELEPHANT', 'ZEBRA', 'GAZELLE'];
+
+const CARD_SHAPES = {
+  SHAPE_A: [
+    { row: 0, col: 0 },
+    { row: 0, col: 1 },
+    { row: 1, col: 1 },
+    { row: 1, col: 2 },
+    { row: 2, col: 1 },
+    { row: 2, col: 2 }
+  ],
+  SHAPE_B: [
+    { row: 0, col: 0 },
+    { row: 0, col: 2 },
+    { row: 1, col: 0},
+    { row: 1, col: 1 },
+    { row: 1, col: 2 },
+    { row: 2, col: 1 },
+    { row: 2, col: 2 }
+  ],
+  SHAPE_C: [
+    { row: 0, col: 0 },
+    { row: 0, col: 1 },
+    { row: 0, col: 2 },
+    { row: 1, col: 0 },
+    { row: 2, col: 0 },
+    { row: 2, col: 1 },
+    { row: 2, col: 2 }
+  ],
+  SHAPE_D: [
+    { row: 0, col: 0 },
+    { row: 0, col: 1 },
+    { row: 0, col: 2 },
+    { row: 1, col: 1 },
+    { row: 2, col: 0 },
+    { row: 2, col: 1 },
+    { row: 2, col: 2 }
+  ]
+};
+
+const CARDS = [
+  { id: 0, name: 'SHAPE_A', shape: CARD_SHAPES.SHAPE_A, color: '#A13D3D' },
+  { id: 1, name: 'SHAPE_B', shape: CARD_SHAPES.SHAPE_B, color: '#3A7D44' },
+  { id: 2, name: 'SHAPE_C', shape: CARD_SHAPES.SHAPE_C, color: '#F0B93C' },
+  { id: 3, name: 'SHAPE_D', shape: CARD_SHAPES.SHAPE_D, color: '#C4823E' }
+];
+
+const COMMON_BOARDS = [
+  [
+    ['ELEPHANT', 'EMPTY', 'LION'],
+    ['ZEBRA', 'GAZELLE', 'ZEBRA'],
+    ['RHINO', 'LION', 'ELEPHANT']
+  ],
+  [
+    ['GAZELLE', 'EMPTY', 'LION'],
+    ['EMPTY', 'ZEBRA', 'ELEPHANT'],
+    ['LION', 'RHINO', 'GAZELLE']
+  ],
+  [
+    ['RHINO', 'ELEPHANT', 'ZEBRA'],
+    ['GAZELLE', 'EMPTY', 'GAZELLE'],
+    ['LION', 'EMPTY', 'RHINO']
+  ],
+  [
+    ['EMPTY', 'EMPTY', 'EMPTY'],
+    ['EMPTY', 'RHINO', 'LION'],
+    ['GAZELLE', 'ELEPHANT', 'ZEBRA']
+  ]
+];
+
+const LEVELS_DATA = [
+  { level: 1,  target: { ELEPHANT: 5 },                       hint: '保留5只大象' },
+  { level: 2,  target: { GAZELLE: 5 },                        hint: '保留5只羚羊' },
+  { level: 3,  target: { LION: 4 },                           hint: '保留4只狮子' },
+  { level: 4,  target: { RHINO: 3, ZEBRA: 4 },                hint: '保留3只犀牛和4只斑马' },
+  { level: 5,  target: { GAZELLE: 6, LION: 1 },               hint: '保留6只羚羊和1只狮子' },
+  { level: 6,  target: { LION: 3, RHINO: 3 },                 hint: '保留3只狮子、3只犀牛' },
+  { level: 7,  target: { RHINO: 4, ELEPHANT: 3 },             hint: '保留4只犀牛和3只大象' },
+  { level: 8,  target: { LION: 3, ZEBRA: 1 },                 hint: '保留3只狮子和1只斑马' },
+  { level: 9,  target: { LION: 4, ELEPHANT: 3 },              hint: '保留4只狮子、3只大象' },
+  { level: 10, target: { RHINO: 3, GAZELLE: 2 },              hint: '保留3只犀牛和2只羚羊' },
+  { level: 11, target: { LION: 1, GAZELLE: 2 },               hint: '保留1只狮子和2只羚羊' },
+  { level: 12, target: { LION: 4, GAZELLE: 3 },               hint: '保留4只狮子和3只羚羊' },
+  { level: 13, target: { ELEPHANT: 1, GAZELLE: 3 },           hint: '保留1只大象和3只羚羊' },
+  { level: 14, target: { LION: 2, ELEPHANT: 2 },              hint: '保留2只狮子和2只大象' },
+  { level: 15, target: { RHINO: 5, ELEPHANT: 2 },             hint: '保留5只犀牛和2只大象' },
+  { level: 16, target: { RHINO: 1, GAZELLE: 1, ZEBRA: 2 },    hint: '保留1只犀牛、1只羚羊和2只斑马' },
+  { level: 17, target: { RHINO: 2, GAZELLE: 2, LION: 3, ELEPHANT: 2 }, hint: '保留2只犀牛、2只羚羊、3只狮子和2只大象' },
+  { level: 18, target: { RHINO: 1, GAZELLE: 1, ELEPHANT: 1 }, hint: '保留1只犀牛、1只羚羊和1只大象' },
+  { level: 19, target: { ZEBRA: 5, ELEPHANT: 2 },             hint: '保留5只斑马和2只大象' },
+  { level: 20, target: { ZEBRA: 1, GAZELLE: 1, LION: 1 },     hint: '保留1只斑马、1只羚羊和1只狮子' }
+];
+
+const SHAPE_HINTS_DATA = {
+  0: [
+    { name: 'SHAPE_A', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_C', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  1: [
+    { name: 'SHAPE_A', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_B', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_C', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  2: [
+    { name: 'SHAPE_A', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_B', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度' }
+  ],
+  3: [
+    { name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_B', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  4: [
+    { name: 'SHAPE_A', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_B', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  5: [
+    { name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_B', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_C', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度' }
+  ],
+  6: [
+    { name: 'SHAPE_A', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_B', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  7: [
+    { name: 'SHAPE_A', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_B', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度' }
+  ],
+  8: [
+    { name: 'SHAPE_A', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_C', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度' }
+  ],
+  9: [
+    { name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_B', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度' }
+  ],
+  10: [
+    { name: 'SHAPE_A', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_B', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度' }
+  ],
+  11: [
+    { name: 'SHAPE_A', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_B', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  12: [
+    { name: 'SHAPE_A', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_B', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_C', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度' }
+  ],
+  13: [
+    { name: 'SHAPE_A', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_B', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  14: [
+    { name: 'SHAPE_A', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_B', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度' }
+  ],
+  15: [
+    { name: 'SHAPE_A', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_C', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度' }
+  ],
+  16: [
+    { name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_C', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  17: [
+    { name: 'SHAPE_A', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_B', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  18: [
+    { name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_C', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  19: [
+    { name: 'SHAPE_A', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_B', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度' }
+  ]
+};
+
+function rotateShape(shape, rotations) {
+  const rotated = [];
+  for (const pos of shape) {
+    let { row, col } = pos;
+    for (let i = 0; i < rotations; i++) {
+      const newRow = col;
+      const newCol = 2 - row;
+      row = newRow;
+      col = newCol;
+    }
+    rotated.push({ row, col });
+  }
+  return rotated;
+}
+
+function countVisibleAnimals(boards, boardCards, cardRotations) {
+  const counts = {};
+  
+  boards.forEach((board, boardIndex) => {
+    const card = boardCards[boardIndex];
+    
+    board.forEach((row, rowIndex) => {
+      row.forEach((animal, colIndex) => {
+        if (animal === 'EMPTY') return;
+        
+        if (card === null) {
+          counts[animal] = (counts[animal] || 0) + 1;
+        } else {
+          const rotatedShape = rotateShape(CARDS[card].shape, cardRotations[card]);
+          const isHidden = rotatedShape.some(pos => pos.row === rowIndex && pos.col === colIndex);
+          
+          if (!isHidden) {
+            counts[animal] = (counts[animal] || 0) + 1;
+          }
+        }
+      });
+    });
+  });
+  
+  return counts;
+}
+
+function checkAnswer(boards, boardCards, cardRotations, target) {
+  const visibleAnimals = countVisibleAnimals(boards, boardCards, cardRotations);
+  const allAnimals = new Set([...Object.keys(target), ...Object.keys(visibleAnimals)]);
+  
+  for (const animal of allAnimals) {
+    if ((visibleAnimals[animal] || 0) !== (target[animal] || 0)) {
+      return false;
+    }
+  }
+  
+  return true;
+}
+
+module.exports = {
+  ANIMALS,
+  ANIMAL_KEYS,
+  CARD_SHAPES,
+  CARDS,
+  COMMON_BOARDS,
+  LEVELS_DATA,
+  SHAPE_HINTS_DATA,
+  rotateShape,
+  countVisibleAnimals,
+  checkAnswer
+};

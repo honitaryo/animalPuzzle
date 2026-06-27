@@ -1,0 +1,111 @@
+<view class="home-container">
+  <view class="header">
+    <view class="title-wrap">
+      <text class="title-icon">🦁</text>
+      <text class="title">动物迷踪</text>
+    </view>
+    <view class="header-buttons">
+      <view class="header-btn" bindtap="handleContinue">
+        <text class="header-btn-icon">▶</text>
+        <text class="header-btn-text">继续</text>
+      </view>
+      <view class="header-btn" bindtap="handleSettings">
+        <text class="header-btn-icon">⚙️</text>
+        <text class="header-btn-text">设置</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="level-cards">
+    <view 
+      wx:for="{{levelCardsData}}" 
+      wx:key="id"
+      class="level-card {{item.unlocked ? '' : 'locked'}}"
+      bindtap="handleLevelCardTap"
+      data-level-id="{{item.id}}"
+    >
+      <view class="level-icon-wrap">
+        <view class="level-icon-bg" style="background: {{item.unlocked ? item.iconBgColor : '#E8E8E8'}};">
+          {{item.animal}}
+        </view>
+        <view wx:if="{{!item.unlocked}}" class="level-lock-overlay">🔒</view>
+      </view>
+      <view class="level-info">
+        <view class="level-name-row">
+          <text class="level-name">{{item.icon}} {{item.name}}</text>
+          <text class="level-badge {{item.unlocked ? item.badgeClass : 'badge-locked'}}">
+            {{item.badgeText}}
+          </text>
+        </view>
+        <view class="progress-wrap">
+          <view class="progress-bar-outer">
+            <view 
+              class="progress-bar-inner {{item.unlocked ? item.progressClass : ''}}"
+              style="width: {{item.progressPercent}}%;"
+            ></view>
+          </view>
+          <text class="progress-text">{{item.progressText}}</text>
+        </view>
+        <view class="level-stats">
+          {{item.statsText}}
+        </view>
+      </view>
+      <text class="level-arrow">{{item.unlocked ? '›' : ''}}</text>
+    </view>
+  </view>
+
+  <view class="level-modal-overlay {{showLevelModal ? 'active' : ''}}" bindtap="closeLevelModal">
+    <view class="level-modal" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-icon">{{currentLevelConfig.icon}}</text>
+        <text class="modal-title">{{currentLevelConfig.name}}</text>
+      </view>
+      <view class="level-grid">
+        <view 
+          wx:for="{{levelCells}}" 
+          wx:key="num"
+          class="level-cell {{item.class}}"
+          bindtap="handleLevelCellTap"
+          data-level-num="{{item.num}}"
+          data-cell-state="{{item.state}}"
+        >
+          {{item.content}}
+        </view>
+      </view>
+      <view class="modal-hint">{{modalHint}}</view>
+      <view class="modal-close" bindtap="closeLevelModal">✕</view>
+    </view>
+  </view>
+
+  <view class="settings-overlay {{showSettings ? 'active' : ''}}" bindtap="closeSettings">
+    <view class="settings-modal" catchtap="stopPropagation">
+      <view class="settings-header">
+        <text class="settings-title">⚙️ 设置</text>
+        <view class="settings-close" bindtap="closeSettings">✕</view>
+      </view>
+      <view class="settings-content">
+        <view class="setting-item">
+          <text class="setting-label">🔊 音效</text>
+          <view class="toggle-switch {{sfxOn ? 'on' : ''}}" bindtap="toggleSfx"></view>
+        </view>
+        <view class="setting-item">
+          <text class="setting-label">🎵 背景音乐</text>
+          <view class="toggle-switch {{bgmOn ? 'on' : ''}}" bindtap="toggleBgm"></view>
+        </view>
+        <view class="setting-item">
+          <text class="setting-label">🗑️ 重置进度</text>
+          <view wx:if="{{!resetConfirmPhase}}" class="reset-btn" bindtap="handleReset">重置</view>
+          <view wx:else class="reset-confirm">
+            <view class="reset-confirm-btn cancel" bindtap="cancelReset">取消</view>
+            <view class="reset-confirm-btn confirm" bindtap="confirmReset">确认重置</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="toast {{showToast ? 'show' : ''}}">
+    <text class="toast-icon">{{toastIcon}}</text>
+    <text class="toast-msg">{{toastMsg}}</text>
+  </view>
+</view>

@@ -1,0 +1,267 @@
+const app = getApp();
+
+const TOTAL_LEVELS = 20;
+
+const levelConfig = [
+  { id: 1, name: '草原新手', icon: '🌱', animal: '🦁', colorClass: 'grass',
+    badgeClass: 'badge-grass', progressClass: 'progress-grass',
+    iconBgColor: '#E8F5E0', desc: '1种目标动物 · 入门引导' },
+  { id: 2, name: '丛林探索', icon: '🌿', animal: '🐅', colorClass: 'jungle',
+    badgeClass: 'badge-jungle', progressClass: 'progress-jungle',
+    iconBgColor: '#D9EDDB', desc: '1-2种目标动物 · 策略初显' },
+  { id: 3, name: '沼泽挑战', icon: '🍂', animal: '🦏', colorClass: 'swamp',
+    badgeClass: 'badge-swamp', progressClass: 'progress-swamp',
+    iconBgColor: '#F5EDE0', desc: '2-3种目标动物 · 空格干扰' },
+  { id: 4, name: '荒野大师', icon: '🔥', animal: '🐘', colorClass: 'wild',
+    badgeClass: 'badge-wild', progressClass: 'progress-wild',
+    iconBgColor: '#F5E0E0', desc: '3种以上目标动物 · 极限挑战' }
+];
+
+Page({
+  data: {
+    TOTAL_LEVELS: TOTAL_LEVELS,
+    levelCardsData: [],
+    showLevelModal: false,
+    showSettings: false,
+    showToast: false,
+    toastMsg: '',
+    toastIcon: '💡',
+    currentModalLevelId: null,
+    currentLevelConfig: {},
+    modalHint: '',
+    levelCells: [],
+    sfxOn: true,
+    bgmOn: true,
+    resetConfirmPhase: false
+  },
+
+  onLoad() {
+    this.loadProgress();
+  },
+
+  onShow() {
+    this.loadProgress();
+  },
+
+  async loadProgress() {
+    await app.loadProgress();
+    this.buildLevelCardsData();
+  },
+
+  buildLevelCardsData() {
+    const cards = levelConfig.map(lv => {
+      const unlocked = this.isLevelUnlocked(lv.id);
+      const completed = this.getCompletedCount(lv.id);
+      const currentLvl = this.getCurrentLevel(lv.id);
+      const unlockedCount = this.getUnlockedCount(lv.id);
+      const progressPercent = unlocked ? Math.round((completed / TOTAL_LEVELS) * 100) : 0;
+      const prevLv = levelConfig.find(l => l.id === lv.id - 1);
+      
+      let badgeText = '';
+      let progressText = '';
+      let statsText = '';
+      
+      if (unlocked) {
+        badgeText = completed >= TOTAL_LEVELS ? '已通关' : '进行中';
+        progressText = `${completed}/${TOTAL_LEVELS}`;
+        statsText = completed >= TOTAL_LEVELS 
+          ? '🎉 全部通关！' 
+          : `已解锁 ${unlockedCount} 关 · 已通关 ${completed} 关 · 当前第 ${currentLvl} 关`;
+      } else {
+        badgeText = '未解锁';
+        progressText = '--';
+        statsText = prevLv ? `通关「${prevLv.name}」全部${TOTAL_LEVELS}关后解锁` : '';
+      }
+      
+      return {
+        ...lv,
+        unlocked,
+        completed,
+        currentLvl,
+        progressPercent,
+        badgeText,
+        progressText,
+        statsText
+      };
+    });
+    
+    this.setData({ levelCardsData: cards });
+  },
+
+  isLevelUnlocked(levelId) {
+    if (levelId === 1) return true;
+    const prevCompleted = this.getCompletedCount(levelId - 1);
+    return prevCompleted >= TOTAL_LEVELS;
+  },
+
+  getCompletedCount(levelId) {
+    const progress = app.globalData.userProgress[levelId];
+    return progress ? progress.length : 0;
+  },
+
+  getUnlockedCount(levelId) {
+    if (!this.isLevelUnlocked(levelId)) return 0;
+    const completed = this.getCompletedCount(levelId);
+    return Math.min(completed + 1, TOTAL_LEVELS);
+  },
+
+  getCurrentLevel(levelId) {
+    if (!this.isLevelUnlocked(levelId)) return null;
+    const completed = this.getCompletedCount(levelId);
+    return Math.min(completed + 1, TOTAL_LEVELS);
+  },
+
+  showToast(message, icon = '💡') {
+    this.setData({ toastMsg: message, toastIcon: icon, showToast: true });
+    setTimeout(() => {
+      this.setData({ showToast: false });
+    }, 2200);
+  },
+
+  handleLevelCardTap(e) {
+    const levelId = parseInt(e.currentTarget.dataset.levelId);
+    if (this.isLevelUnlocked(levelId)) {
+      this.openLevelModal(levelId);
+    } else {
+      const prevLv = levelConfig.find(l => l.id === levelId - 1);
+      const lockMsg = prevLv ? `需通关「${prevLv.name}」全部${TOTAL_LEVELS}关后解锁` : '未解锁';
+      this.showToast(lockMsg, '🔒');
+    }
+  },
+
+  openLevelModal(levelId) {
+    const lv = levelConfig.find(l => l.id === levelId);
+    const completed = this.getCompletedCount(levelId);
+    const currentLvl = this.getCurrentLevel(levelId);
+    
+    const cells = [];
+    for (let i = 1; i <= TOTAL_LEVELS; i++) {
+      let cellClass = '';
+      let cellContent = i;
+      let cellState = '';
+      
+      if (i <= completed) {
+        cellClass = 'cell-completed';
+        cellState = 'completed';
+      } else if (i === currentLvl) {
+        cellClass = 'cell-current';
+        cellState = 'current';
+      } else {
+        cellClass = 'cell-locked';
+        cellContent = '🔒';
+        cellState = 'locked';
+      }
+      
+      cells.push({ num: i, class: cellClass, content: cellContent, state: cellState });
+    }
+    
+    const modalHint = currentLvl 
+      ? `点击关卡编号进入游戏 · 当前第 ${currentLvl} 关` 
+      : '全部通关！可重玩任意关卡';
+    
+    this.setData({
+      showLevelModal: true,
+      currentModalLevelId: levelId,
+      currentLevelConfig: lv,
+      modalHint,
+      levelCells: cells
+    });
+  },
+
+  closeLevelModal() {
+    this.setData({ showLevelModal: false, currentModalLevelId: null });
+  },
+
+  stopPropagation() {},
+
+  handleLevelCellTap(e) {
+    const state = e.currentTarget.dataset.cellState;
+    const lvlNum = parseInt(e.currentTarget.dataset.levelNum);
+    
+    if (state === 'locked') {
+      this.showToast(`第${lvlNum}关尚未解锁`, '🔒');
+      return;
+    }
+    
+    wx.navigateTo({
+      url: `/pages/game/game?difficulty=${this.data.currentModalLevelId}&level=${lvlNum}`
+    });
+    this.closeLevelModal();
+  },
+
+  handleContinue() {
+    let targetLevelId = null;
+    let targetLevelNum = null;
+    
+    for (const lv of levelConfig) {
+      if (this.isLevelUnlocked(lv.id)) {
+        const current = this.getCurrentLevel(lv.id);
+        if (current && this.getCompletedCount(lv.id) < TOTAL_LEVELS) {
+          targetLevelId = lv.id;
+          targetLevelNum = current;
+          break;
+        }
+      }
+    }
+    
+    if (targetLevelId && targetLevelNum) {
+      const lvName = levelConfig.find(l => l.id === targetLevelId).name;
+      this.showToast(`▶ 继续「${lvName}」第 ${targetLevelNum} 关`, '▶');
+      setTimeout(() => {
+        wx.navigateTo({
+          url: `/pages/game/game?difficulty=${targetLevelId}&level=${targetLevelNum}`
+        });
+      }, 1000);
+    } else {
+      this.showToast('🎉 太厉害了！所有关卡已全部通关！', '🎉');
+    }
+  },
+
+  handleSettings() {
+    this.setData({ showSettings: true, resetConfirmPhase: false });
+  },
+
+  closeSettings() {
+    this.setData({ showSettings: false, resetConfirmPhase: false });
+  },
+
+  toggleSfx() {
+    this.setData({ sfxOn: !this.data.sfxOn });
+    this.showToast(this.data.sfxOn ? '🔊 音效已开启' : '🔇 音效已关闭', this.data.sfxOn ? '🔊' : '🔇');
+  },
+
+  toggleBgm() {
+    this.setData({ bgmOn: !this.data.bgmOn });
+    this.showToast(this.data.bgmOn ? '🎵 背景音乐已开启' : '🔇 背景音乐已关闭', this.data.bgmOn ? '🎵' : '🔇');
+  },
+
+  handleReset() {
+    this.setData({ resetConfirmPhase: true });
+    this.showToast('⚠️ 请再次确认重置操作', '⚠️');
+  },
+
+  cancelReset() {
+    this.setData({ resetConfirmPhase: false });
+  },
+
+  async confirmReset() {
+    try {
+      const db = wx.cloud.database();
+      await db.collection('progress').where({
+        openid: app.globalData.openid
+      }).remove();
+      
+      app.globalData.userProgress = {};
+      this.buildLevelCardsData();
+      
+      this.setData({ 
+        resetConfirmPhase: false,
+        showSettings: false 
+      });
+      this.showToast('🔄 所有进度已重置', '🔄');
+    } catch (error) {
+      console.error('重置失败:', error);
+      this.showToast('重置失败，请重试', '❌');
+    }
+  }
+});

@@ -1,0 +1,16 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/game/game"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#FEF9F0",
+    "navigationBarTitleText": "动物迷踪",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FEF9F0"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "cloud": true
+}
