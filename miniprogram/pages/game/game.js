@@ -344,9 +344,10 @@ Page({
 
   swapCards(fromBoardIndex, toBoardIndex) {
     const boardCards = [...this.data.boardCards];
-    const cardId = boardCards[fromBoardIndex];
-    boardCards[fromBoardIndex] = null;
-    boardCards[toBoardIndex] = cardId;
+    // 交换两个位置的卡片ID
+    const tempCardId = boardCards[fromBoardIndex];
+    boardCards[fromBoardIndex] = boardCards[toBoardIndex];
+    boardCards[toBoardIndex] = tempCardId;
 
     const boardsData = this.buildBoardsData(boardCards, this.data.cardRotations);
     const canSubmit = !boardCards.includes(null);
@@ -589,24 +590,33 @@ Page({
   updateDropTargets(show, x, y) {
     let boardsData = this.data.boardsData.map(board => ({
       ...board,
-      dropTarget: show && board.cardId === null
+      dropTarget: false
     }));
 
     let slotCardsData = this.data.slotCardsData.map(card => ({
       ...card,
-      dropTarget: show && !card.inSlot
+      dropTarget: false
     }));
 
-    if (x !== undefined && y !== undefined) {
-      boardsData = boardsData.map(board => {
-        if (board.cardId !== null) return { ...board, dropTarget: false };
-        return board;
-      });
-
-      slotCardsData = slotCardsData.map(card => {
-        if (card.inSlot) return { ...card, dropTarget: false };
-        return card;
-      });
+    if (show && x !== undefined && y !== undefined) {
+      const target = this.getDropTarget(x, y);
+      if (target) {
+        if (target.type === 'cell') {
+          boardsData = boardsData.map(board => {
+            if (board.boardIndex === target.index) {
+              return { ...board, dropTarget: true };
+            }
+            return board;
+          });
+        } else if (target.type === 'slot') {
+          slotCardsData = slotCardsData.map(card => {
+            if (card.id === target.index) {
+              return { ...card, dropTarget: true };
+            }
+            return card;
+          });
+        }
+      }
     }
 
     this.setData({ boardsData, slotCardsData });
@@ -622,10 +632,8 @@ Page({
       if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
         // 判断是棋盘还是卡槽
         if (i < 4) {
-          // 棋盘格子（前4个）
-          if (this.data.boardCards[i] === null) {
-            return { type: 'cell', index: i };
-          }
+          // 棋盘格子（前4个）- 始终返回，无论是否为空
+          return { type: 'cell', index: i };
         } else {
           // 卡槽（后4个）
           const slotIndex = i - 4;
@@ -644,21 +652,38 @@ Page({
 
     const originType = this.data.dragOrigin.type;
     const originIndex = this.data.dragOrigin.index;
+    const cardId = this.data.draggedCardId;
 
     if (originType === 'slot') {
+      // 从卡片库拖拽
       if (targetType === 'cell') {
-        if (this.data.boardCards[targetIndex] === null) {
-          this.placeCard(this.data.draggedCardId, targetIndex);
-        }
+        const targetCardId = this.data.boardCards[targetIndex];
+        // 更新棋盘
+        const boardCards = [...this.data.boardCards];
+        boardCards[targetIndex] = cardId;
+        // 更新卡片库
+        const slotCardsData = this.data.slotCardsData.map(c => {
+          if (c.id === cardId) {
+            return { ...c, inSlot: false };
+          }
+          if (targetCardId !== null && c.id === targetCardId) {
+            return { ...c, inSlot: true };
+          }
+          return c;
+        });
+        this.setData({ boardCards, slotCardsData });
+        this.refreshBoardDisplay();
+        this.updateTargetMatch();
       }
     } else {
+      // 从棋盘拖拽
       if (targetType === 'slot') {
+        // 移回卡片库
         this.removeCardFromBoard(originIndex);
       } else if (targetType === 'cell') {
         if (targetIndex !== originIndex) {
-          if (this.data.boardCards[targetIndex] === null) {
-            this.swapCards(originIndex, targetIndex);
-          }
+          // 无论目标区域是否为空，都交换两个遮板
+          this.swapCards(originIndex, targetIndex);
         }
       }
     }

@@ -51,7 +51,6 @@
               style="top: {{shapeCell.top}}%; left: {{shapeCell.left}}%;"
             ></view>
           </view>
-          <view class="card-badge">{{item.cardLabel}}</view>
         </view>
         
         <view wx:if="{{item.cardId === null && selectedCard !== null}}" class="board-placeholder">
