@@ -2,7 +2,7 @@
   <view class="header">
     <view class="title-wrap">
       <text class="title-icon">🦁</text>
-      <text class="title">动物迷踪</text>
+      <text class="title">动物捉迷藏</text>
     </view>
     <view class="header-buttons">
       <view class="header-btn" bindtap="handleContinue">

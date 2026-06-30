@@ -1,5 +1,5 @@
 {
-  "description": "动物迷踪微信小程序项目配置",
+  "description": "动物捉迷藏微信小程序项目配置",
   "packOptions": {
     "ignore": [],
     "include": []
@@ -50,10 +50,10 @@
   },
   "compileType": "miniprogram",
   "libVersion": "3.16.1",
-  "appid": "wx1db2da428de4874c",
+  "appid": "wx7e9f1eccb847578e",
   "projectname": "animalPuzzle",
   "condition": {},
-  "miniprogramRoot": "./",
+  "miniprogramRoot": "miniprogram/",
   "cloudfunctionRoot": "cloudfunctions/",
   "simulatorPluginLibVersion": {},
   "editorSetting": {}

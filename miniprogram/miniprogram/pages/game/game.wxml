@@ -145,7 +145,7 @@
   <view class="tutorial-modal {{showTutorial ? 'show' : ''}}">
     <view class="tutorial-content">
       <text class="tutorial-icon">🦁</text>
-      <text class="tutorial-title">欢迎来到动物迷踪！</text>
+      <text class="tutorial-title">欢迎来到动物捉迷藏！</text>
       <view class="tutorial-text">
         <text>🎯 目标：让可见动物与上方目标一致</text>
         <text>👆 点击卡片旋转90°，拖拽卡片到棋盘放置</text>
