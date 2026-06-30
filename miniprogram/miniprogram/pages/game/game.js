@@ -380,11 +380,11 @@ Page({
 
   handleSlotTouchMove(e) {
     if (this.data.draggedCardId === null) return;
-    
+
     const touch = e.touches[0];
     const dx = Math.abs(touch.clientX - this.data.touchStartPos.x);
     const dy = Math.abs(touch.clientY - this.data.touchStartPos.y);
-    
+
     if (dx > this.data.touchDragThreshold || dy > this.data.touchDragThreshold) {
       if (!this.data.isDragging) {
         this.startDrag(touch, this.data.draggedCardId, 'slot', null);
@@ -392,9 +392,10 @@ Page({
         this.moveDrag(touch);
       }
     }
-    
+
+    // 小程序的 touch 事件对象不提供 preventDefault，try-catch 保护
     if (this.data.isDragging) {
-      e.preventDefault();
+      try { e.preventDefault && e.preventDefault(); } catch (err) {}
     }
   },
 
@@ -454,9 +455,9 @@ Page({
         this.moveDrag(touch);
       }
     }
-    
+
     if (this.data.isDragging) {
-      e.preventDefault();
+      try { e.preventDefault && e.preventDefault(); } catch (err) {}
     }
   },
 

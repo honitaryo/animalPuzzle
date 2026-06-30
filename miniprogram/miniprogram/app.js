@@ -22,7 +22,25 @@ App({
       TOTAL_LEVELS: 20
     };
 
+    // 初始化数据库集合（不阻塞登录）
+    this.initCollections().catch(err => {
+      console.warn('集合初始化失败（可能集合已存在或权限受限）:', err);
+    });
+
     this.login();
+  },
+
+  async initCollections() {
+    try {
+      const result = await wx.cloud.callFunction({
+        name: 'initCollection'
+      });
+      console.log('[initCollections] result:', result.result);
+      return result.result;
+    } catch (err) {
+      console.error('[initCollections] 调用失败:', err);
+      throw err;
+    }
   },
 
   async login() {
@@ -33,9 +51,12 @@ App({
           name: 'login',
           data: { code: res.code }
         });
-        this.globalData.openid = result.result.openid;
-        this.globalData.userInfo = result.result.userInfo;
-        await this.loadProgress();
+        if (result.result && result.result.success) {
+          this.globalData.openid = result.result.openid;
+          // userInfo 需要通过 wx.getUserProfile 主动获取，不在登录阶段
+          this.globalData.userInfo = null;
+          await this.loadProgress();
+        }
       } else {
         console.error('登录失败:', res.errMsg);
       }

@@ -32,7 +32,9 @@ Page({
     levelCells: [],
     sfxOn: true,
     bgmOn: true,
-    resetConfirmPhase: false
+    resetConfirmPhase: false,
+    isLoading: true,
+    loadingText: '正在进入游戏...'
   },
 
   onLoad() {
@@ -44,8 +46,15 @@ Page({
   },
 
   async loadProgress() {
+    // 如果 openid 还没拿到（比如 app.onLaunch 还在登录中），先等待登录完成
+    if (!app.globalData.openid) {
+      this.setData({ loadingText: '正在登录中...' });
+      await app.login();
+    }
+    this.setData({ loadingText: '正在加载进度...' });
     await app.loadProgress();
     this.buildLevelCardsData();
+    this.setData({ isLoading: false });
   },
 
   buildLevelCardsData() {

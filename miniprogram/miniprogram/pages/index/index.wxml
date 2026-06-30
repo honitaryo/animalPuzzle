@@ -1,7 +1,15 @@
 <view class="home-container">
+  <!-- 加载中遮罩 -->
+  <view class="loading-mask" wx:if="{{isLoading}}">
+    <view class="loading-content">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">{{loadingText}}</text>
+    </view>
+  </view>
+
   <view class="header">
     <view class="title-wrap">
-      <text class="title-icon">🦁</text>
+      <image class="title-icon" src="/images/logo.png" mode="aspectFit"></image>
       <text class="title">动物捉迷藏</text>
     </view>
     <view class="header-buttons">
