@@ -153,16 +153,48 @@
     </view>
   </view>
 
-  <view class="tutorial-modal {{showTutorial ? 'show' : ''}}">
-    <view class="tutorial-content">
-      <text class="tutorial-icon">🦁</text>
-      <text class="tutorial-title">欢迎来到动物捉迷藏！</text>
-      <view class="tutorial-text">
-        <text>🎯 目标：让可见动物与上方目标一致</text>
-        <text>👆 点击卡片旋转90°，拖拽卡片到棋盘放置</text>
-        <text>↩️ 拖拽棋盘上的卡片可移回卡槽</text>
+  <!-- 分步游戏引导 -->
+  <view class="tutorial-modal {{showTutorial ? 'show' : ''}}" catchtouchmove="noop">
+    <!-- 动态高亮区（按真实测量坐标定位） -->
+    <view wx:if="{{highlightRect}}"
+      class="tutorial-highlight"
+      style="top: {{highlightRect.top}}px; left: {{highlightRect.left}}px; width: {{highlightRect.width}}px; height: {{highlightRect.height}}px;">
+    </view>
+
+    <view class="tutorial-content-wrap guide-{{guidePanelPos}}">
+      <view class="tutorial-content">
+        <text class="tutorial-icon">{{tutorialSteps[tutorialStep].icon}}</text>
+        <text class="tutorial-step-tag">第 {{tutorialStep}} / 3 步</text>
+        <text class="tutorial-title">{{tutorialSteps[tutorialStep].title}}</text>
+        <view class="tutorial-text">
+          <block wx:for="{{tutorialSteps[tutorialStep].lines}}" wx:key="*this">
+            <text>{{item}}</text>
+          </block>
+        </view>
+        <view class="tutorial-tip" wx:if="{{tutorialStep === 1}}">
+          <text class="tip-arrow tip-arrow-up">▲</text>
+          <text class="tip-text">↑ 看上方目标</text>
+        </view>
+        <view class="tutorial-tip" wx:if="{{tutorialStep === 2}}">
+          <text class="tip-text">↓ 用下方卡片</text>
+          <text class="tip-arrow tip-arrow-down">▼</text>
+        </view>
+        <view class="tutorial-tip" wx:if="{{tutorialStep === 3}}">
+          <text class="tip-text">→ 全部放好后</text>
+          <text class="tip-arrow tip-arrow-right">▶</text>
+        </view>
+        <view class="tutorial-footer">
+          <view class="tutorial-skip" bindtap="closeTutorial">跳过</view>
+          <view class="tutorial-dots">
+            <view class="dot {{tutorialStep === 1 ? 'active' : ''}}"></view>
+            <view class="dot {{tutorialStep === 2 ? 'active' : ''}}"></view>
+            <view class="dot {{tutorialStep === 3 ? 'active' : ''}}"></view>
+          </view>
+          <view class="tutorial-btn" bindtap="onTutorialNext">
+            {{tutorialStep < 3 ? '下一步' : '开始游戏'}}
+          </view>
+        </view>
       </view>
-      <view class="tutorial-btn" bindtap="closeTutorial">开始游戏</view>
     </view>
   </view>
 

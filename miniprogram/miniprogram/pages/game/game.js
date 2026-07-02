@@ -28,6 +28,40 @@ Page({
     showHintModal: false,
     hintShapes: [],
     showTutorial: false,
+    tutorialStep: 1,
+    highlightRect: null,   // 当前高亮区坐标 {top,left,right,bottom,height,width}
+    guidePanelPos: 'middle',  // 引导页位置 middle | top | bottom
+    tutorialSteps: [
+      {},
+      {
+        icon: '🎯',
+        title: '认识目标',
+        lines: [
+          '顶部面板显示了本关需要',
+          '保留下来的动物种类和数量',
+          '请记住它们的样子'
+        ]
+      },
+      {
+        icon: '🃏',
+        title: '使用卡片',
+        lines: [
+          '👆 点击卡片：顺时针旋转 90°',
+          '👆👆 拖拽卡片：放到棋盘遮住动物',
+          '↩️ 拖回卡槽：取回已放置的卡片',
+          '🔄 4 张卡片需全部用上'
+        ]
+      },
+      {
+        icon: '✅',
+        title: '提交答案',
+        lines: [
+          '所有 4 个棋盘都放上卡片后',
+          '可见动物与目标完全一致时',
+          '点击"提交答案"即可过关！'
+        ]
+      }
+    ],
     showToast: false,
     toastIcon: '',
     toastMsg: '',
@@ -52,7 +86,7 @@ Page({
   onLoad(options) {
     const difficulty = parseInt(options.difficulty) || 1;
     const level = parseInt(options.level) || 1;
-    
+
     this.setData({
       difficulty,
       currentLevel: level - 1,
@@ -63,11 +97,82 @@ Page({
       title: `第 ${level} 关`
     });
 
-    if (!wx.getStorageSync('tutorialShown')) {
-      this.setData({ showTutorial: true });
-    } else {
-      this.loadLevel(level - 1);
+    // 先加载关卡数据，布局在 onReady 完成后再测量并显示引导
+    this.loadLevel(level - 1);
+    this._shouldShowTutorial = (level === 1);
+  },
+
+  onReady() {
+    // 页面初次渲染完成，此时所有目标元素已就位，可安全测量
+    if (this._shouldShowTutorial) {
+      this.setData({ tutorialStep: 1 });
+      this.measureTargetsAndShowTutorial();
     }
+  },
+
+  // 测量引导目标区域的实际位置
+  measureTargetsAndShowTutorial(retryCount = 0) {
+    const query = wx.createSelectorQuery();
+    query.select('.target-panel').boundingClientRect();
+    query.select('.card-slots-section').boundingClientRect();
+    query.select('.submit-btn').boundingClientRect();
+    query.select('.game-container').boundingClientRect();
+    query.exec((res) => {
+      const [target, slots, submitBtn, container] = res;
+      // 调试：打印测量结果
+      console.log('[Tutorial] measure retry:', retryCount, 'rects:', {
+        target: target ? `${target.width}x${target.height}@${target.top},${target.left}` : 'null',
+        slots: slots ? `${slots.width}x${slots.height}@${slots.top},${slots.left}` : 'null',
+        submitBtn: submitBtn ? `${submitBtn.width}x${submitBtn.height}@${submitBtn.top},${submitBtn.left}` : 'null',
+        container: container ? `${container.width}x${container.height}@${container.top},${container.left}` : 'null'
+      });
+
+      // 最多重试 20 次（约 1 秒），避免死循环
+      if (retryCount > 20) {
+        console.warn('[Tutorial] measure failed after 20 retries, force show');
+        this._rects = this._rects || {
+          1: { top: 32, left: 32, right: 32, bottom: 212, width: 686, height: 180 },
+          2: { top: 800, left: 32, right: 32, bottom: 1080, width: 686, height: 280 },
+          3: { top: 1100, left: 32, right: 32, bottom: 1260, width: 686, height: 160 }
+        };
+        this.applyHighlight(1);
+        this.setData({ showTutorial: true });
+        return;
+      }
+
+      if (!target || !slots || !submitBtn || !container) {
+        // 布局尚未完成，等下一帧
+        this.frameId = setTimeout(() => this.measureTargetsAndShowTutorial(retryCount + 1), 80);
+        return;
+      }
+      // 保存测量结果（按步骤索引：0=无,1=目标,2=卡片库,3=提交按钮）
+      this._rects = { 1: target, 2: slots, 3: submitBtn, container };
+      this.applyHighlight(1);
+      this.setData({ showTutorial: true });
+      console.log('[Tutorial] shown');
+    });
+  },
+
+  // 根据当前步骤应用高亮位置 + 引导页位置
+  applyHighlight(step) {
+    if (!this._rects) return;
+    const r = this._rects[step];
+    if (!r) return;
+    const sys = wx.getSystemInfoSync();
+    const screenH = sys.windowHeight;
+    const highlightRect = {
+      top: r.top,
+      left: r.left,
+      width: r.width,
+      height: r.height
+    };
+    // 引导页位置：默认居中（步骤 1、3 居中；步骤 2 因卡片库占大面积避开）
+    let guidePanelPos = 'middle';
+    if (step === 2) {
+      // 卡片库/控制栏在底部时，引导页靠上避免被卡片库遮挡
+      if (r.top > screenH * 0.55) guidePanelPos = 'top';
+    }
+    this.setData({ highlightRect, guidePanelPos });
   },
 
   onShow() {
@@ -87,6 +192,10 @@ Page({
 
   onUnload() {
     app.stopBgm();
+    if (this.frameId) {
+      cancelAnimationFrame(this.frameId);
+      this.frameId = null;
+    }
   },
 
   buildShapeCells(shape) {
@@ -823,8 +932,26 @@ Page({
 
   closeTutorial() {
     app.playSfxClick();
-    wx.setStorageSync('tutorialShown', 'true');
-    this.setData({ showTutorial: false });
+    if (this.frameId) {
+      cancelAnimationFrame(this.frameId);
+      this.frameId = null;
+    }
+    this.setData({ showTutorial: false, tutorialStep: 1, highlightRect: null });
     this.loadLevel(this.data.currentLevel);
-  }
+  },
+
+  // 引导下一步 / 完成引导
+  onTutorialNext() {
+    app.playSfxClick();
+    const nextStep = this.data.tutorialStep + 1;
+    if (nextStep > 3) {
+      this.closeTutorial();
+    } else {
+      this.setData({ tutorialStep: nextStep });
+      this.applyHighlight(nextStep);
+    }
+  },
+
+  // 阻止冒泡到遮罩（避免教程内的滚动穿透）
+  noop() {}
 });
