@@ -30,8 +30,8 @@ Page({
     currentLevelConfig: {},
     modalHint: '',
     levelCells: [],
-    sfxOn: true,
-    bgmOn: true,
+    sfxOn: app.globalData.sfxOn !== false,
+    bgmOn: app.globalData.bgmOn !== false,
     resetConfirmPhase: false,
     isLoading: true,
     loadingText: '正在进入游戏...'
@@ -42,7 +42,23 @@ Page({
   },
 
   onShow() {
+    app.primeAudio();
+    this.setData({
+      sfxOn: app.globalData.sfxOn !== false,
+      bgmOn: app.globalData.bgmOn !== false
+    });
     this.loadProgress();
+    if (app.globalData.bgmOn !== false) {
+      app.startBgm();
+    }
+  },
+
+  onPageTouchStart() {
+    app.primeAudio();
+  },
+
+  onHide() {
+    app.stopBgm();
   },
 
   async loadProgress() {
@@ -67,17 +83,20 @@ Page({
       const prevLv = levelConfig.find(l => l.id === lv.id - 1);
       
       let badgeText = '';
+      let badgeClass = '';
       let progressText = '';
       let statsText = '';
       
       if (unlocked) {
         badgeText = completed >= TOTAL_LEVELS ? '已通关' : '进行中';
+        badgeClass = completed >= TOTAL_LEVELS ? 'badge-completed' : 'badge-progressing';
         progressText = `${completed}/${TOTAL_LEVELS}`;
         statsText = completed >= TOTAL_LEVELS 
           ? '🎉 全部通关！' 
           : `已解锁 ${unlockedCount} 关 · 已通关 ${completed} 关 · 当前第 ${currentLvl} 关`;
       } else {
         badgeText = '未解锁';
+        badgeClass = 'badge-locked';
         progressText = '--';
         statsText = prevLv ? `通关「${prevLv.name}」全部${TOTAL_LEVELS}关后解锁` : '';
       }
@@ -89,6 +108,7 @@ Page({
         currentLvl,
         progressPercent,
         badgeText,
+        badgeClass,
         progressText,
         statsText
       };
@@ -130,8 +150,10 @@ Page({
   handleLevelCardTap(e) {
     const levelId = parseInt(e.currentTarget.dataset.levelId);
     if (this.isLevelUnlocked(levelId)) {
+      app.playSfxClick();
       this.openLevelModal(levelId);
     } else {
+      app.playSfxError();
       const prevLv = levelConfig.find(l => l.id === levelId - 1);
       const lockMsg = prevLv ? `需通关「${prevLv.name}」全部${TOTAL_LEVELS}关后解锁` : '未解锁';
       this.showToast(lockMsg, '🔒');
@@ -188,17 +210,20 @@ Page({
     const lvlNum = parseInt(e.currentTarget.dataset.levelNum);
     
     if (state === 'locked') {
+      app.playSfxError();
       this.showToast(`第${lvlNum}关尚未解锁`, '🔒');
       return;
     }
     
+    app.playSfxClick();
     wx.navigateTo({
       url: `/pages/game/game?difficulty=${this.data.currentModalLevelId}&level=${lvlNum}`
     });
-    this.closeLevelModal();
+    this.setData({ showLevelModal: false, currentModalLevelId: null });
   },
 
   handleContinue() {
+    app.playSfxClick();
     let targetLevelId = null;
     let targetLevelNum = null;
     
@@ -215,7 +240,7 @@ Page({
     
     if (targetLevelId && targetLevelNum) {
       const lvName = levelConfig.find(l => l.id === targetLevelId).name;
-      this.showToast(`▶ 继续「${lvName}」第 ${targetLevelNum} 关`, '▶');
+      this.showToast(` 继续「${lvName}」第 ${targetLevelNum} 关`, '▶');
       setTimeout(() => {
         wx.navigateTo({
           url: `/pages/game/game?difficulty=${targetLevelId}&level=${targetLevelNum}`
@@ -227,50 +252,71 @@ Page({
   },
 
   handleSettings() {
+    app.playSfxClick();
     this.setData({ showSettings: true, resetConfirmPhase: false });
   },
 
   closeSettings() {
+    app.playSfxClick();
     this.setData({ showSettings: false, resetConfirmPhase: false });
   },
 
   toggleSfx() {
-    this.setData({ sfxOn: !this.data.sfxOn });
-    this.showToast(this.data.sfxOn ? '🔊 音效已开启' : '🔇 音效已关闭', this.data.sfxOn ? '🔊' : '🔇');
+    const newVal = !this.data.sfxOn;
+    app.setSfxOn(newVal);
+    this.setData({ sfxOn: newVal });
+    if (newVal) {
+      app.playSfxClick();
+    }
+    this.showToast(newVal ? ' 音效已开启' : ' 音效已关闭', newVal ? '🔊' : '🔇');
   },
 
   toggleBgm() {
-    this.setData({ bgmOn: !this.data.bgmOn });
-    this.showToast(this.data.bgmOn ? '🎵 背景音乐已开启' : '🔇 背景音乐已关闭', this.data.bgmOn ? '🎵' : '🔇');
+    const newVal = !this.data.bgmOn;
+    app.setBgmOn(newVal);
+    this.setData({ bgmOn: newVal });
+    if (newVal) {
+      app.playSfxClick();
+    }
+    this.showToast(newVal ? ' 背景音乐已开启' : ' 背景音乐已关闭', newVal ? '🎵' : '🔇');
   },
 
   handleReset() {
+    app.playSfxClick();
     this.setData({ resetConfirmPhase: true });
-    this.showToast('⚠️ 请再次确认重置操作', '⚠️');
+    this.showToast(' 请再次确认重置操作', '⚠️');
   },
 
   cancelReset() {
+    app.playSfxClick();
     this.setData({ resetConfirmPhase: false });
   },
 
   async confirmReset() {
+    app.playSfxClick();
     try {
-      const db = wx.cloud.database();
-      await db.collection('progress').where({
-        openid: app.globalData.openid
-      }).remove();
-      
-      app.globalData.userProgress = {};
-      this.buildLevelCardsData();
-      
-      this.setData({ 
-        resetConfirmPhase: false,
-        showSettings: false 
-      });
-      this.showToast('🔄 所有进度已重置', '🔄');
+      const result = await app.resetProgress();
+      if (result && result.success) {
+        this.buildLevelCardsData();
+        this.setData({ 
+          resetConfirmPhase: false,
+          showSettings: false 
+        });
+        this.showToast('🔄 所有进度已重置', '🔄');
+      } else {
+        app.playSfxError();
+        console.error('重置失败:', result && result.error);
+        this.showToast('重置失败，请重试', '❌');
+      }
     } catch (error) {
+      app.playSfxError();
       console.error('重置失败:', error);
       this.showToast('重置失败，请重试', '❌');
     }
+  },
+
+  closeLevelModal() {
+    app.playSfxClick();
+    this.setData({ showLevelModal: false, currentModalLevelId: null });
   }
 });

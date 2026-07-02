@@ -1,3 +1,5 @@
+const audioManager = require('./utils/audioManager.js');
+
 App({
   onLaunch() {
     if (!wx.cloud) {
@@ -9,10 +11,18 @@ App({
       });
     }
 
+    audioManager.init();
+    const savedSfx = wx.getStorageSync('sfxOn');
+    const savedBgm = wx.getStorageSync('bgmOn');
+    audioManager.setSfxEnabled(savedSfx !== false);
+    audioManager.setBgmEnabled(savedBgm !== false);
+
     this.globalData = {
       openid: null,
       userInfo: null,
       userProgress: {},
+      sfxOn: savedSfx !== false,
+      bgmOn: savedBgm !== false,
       difficultyLevels: [
         { id: 1, name: '草原新手', icon: '🌱', animal: '🦁', color: '#7EC850', page: 'pages/game/game' },
         { id: 2, name: '丛林探索', icon: '🌿', animal: '🐅', color: '#3A7D44', page: 'pages/game/game' },
@@ -101,6 +111,29 @@ App({
     }
   },
 
+  async resetProgress() {
+    if (!this.globalData.openid) return { success: false, error: '未登录' };
+    try {
+      const result = await wx.cloud.callFunction({
+        name: 'resetProgress',
+        data: {
+          openid: this.globalData.openid
+        }
+      });
+      if (result.result && result.result.success) {
+        this.globalData.userProgress = {};
+        await this.loadProgress();
+      }
+      return result.result || { success: false };
+    } catch (error) {
+      console.error('重置进度失败:', error);
+      return {
+        success: false,
+        error: error.message
+      };
+    }
+  },
+
   getCompletedCount(difficulty) {
     return this.globalData.userProgress[difficulty] ? 
       this.globalData.userProgress[difficulty].length : 0;
@@ -116,6 +149,55 @@ App({
     if (!this.isLevelUnlocked(difficulty)) return null;
     const completed = this.getCompletedCount(difficulty);
     return Math.min(completed + 1, this.globalData.TOTAL_LEVELS);
+  },
+
+  setSfxOn(on) {
+    this.globalData.sfxOn = on;
+    wx.setStorageSync('sfxOn', on);
+    audioManager.setSfxEnabled(on);
+  },
+
+  setBgmOn(on) {
+    this.globalData.bgmOn = on;
+    wx.setStorageSync('bgmOn', on);
+    audioManager.setBgmEnabled(on);
+    if (on) {
+      audioManager.startBgm();
+    } else {
+      audioManager.stopBgm();
+    }
+  },
+
+  playSfxClick() {
+    audioManager.playClick();
+  },
+
+  playSfxSnap() {
+    audioManager.playSnap();
+  },
+
+  playSfxWin() {
+    audioManager.playWin();
+  },
+
+  playSfxRotate() {
+    audioManager.playRotate();
+  },
+
+  playSfxError() {
+    audioManager.playError();
+  },
+
+  startBgm() {
+    audioManager.startBgm();
+  },
+
+  stopBgm() {
+    audioManager.stopBgm();
+  },
+
+  primeAudio() {
+    audioManager.prime();
   },
 
   globalData: {}

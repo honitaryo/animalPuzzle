@@ -59,7 +59,6 @@ Page({
       slotCardsData: this.buildSlotCardsData()
     });
 
-    // 设置导航栏标题
     wx.setNavigationBarTitle({
       title: `第 ${level} 关`
     });
@@ -69,6 +68,25 @@ Page({
     } else {
       this.loadLevel(level - 1);
     }
+  },
+
+  onShow() {
+    app.primeAudio();
+    if (app.globalData.bgmOn !== false) {
+      app.startBgm();
+    }
+  },
+
+  onPageTouchStart() {
+    app.primeAudio();
+  },
+
+  onHide() {
+    app.stopBgm();
+  },
+
+  onUnload() {
+    app.stopBgm();
   },
 
   buildShapeCells(shape) {
@@ -224,6 +242,7 @@ Page({
   },
 
   handleBack() {
+    app.playSfxClick();
     wx.navigateBack();
   },
 
@@ -235,6 +254,7 @@ Page({
     
     if (!card || !card.inSlot) return;
 
+    app.playSfxRotate();
     this.rotateCard(cardId);
   },
 
@@ -248,10 +268,12 @@ Page({
     }
 
     if (this.data.selectedCard === null) {
+      app.playSfxError();
       this.showToast('请先选择一张卡片', '💡');
       return;
     }
 
+    app.playSfxSnap();
     this.placeCard(this.data.selectedCard, boardIndex);
   },
 
@@ -263,6 +285,7 @@ Page({
     
     if (cardId === null) return;
 
+    app.playSfxRotate();
     this.rotateCard(cardId);
   },
 
@@ -344,7 +367,6 @@ Page({
 
   swapCards(fromBoardIndex, toBoardIndex) {
     const boardCards = [...this.data.boardCards];
-    // 交换两个位置的卡片ID
     const tempCardId = boardCards[fromBoardIndex];
     boardCards[fromBoardIndex] = boardCards[toBoardIndex];
     boardCards[toBoardIndex] = tempCardId;
@@ -418,8 +440,8 @@ Page({
         dragOrigin: null
       });
       
-      // 只有非常快速的点击才触发旋转（100ms内，移动不超过10px）
       if (elapsed < 100 && dx < this.data.touchDragThreshold && dy < this.data.touchDragThreshold) {
+        app.playSfxRotate();
         this.rotateCard(cardId);
       }
     }
@@ -480,8 +502,8 @@ Page({
         dragOrigin: null
       });
       
-      // 只有非常快速的点击才触发旋转（100ms内，移动不超过10px）
       if (elapsed < 100 && dx < this.data.touchDragThreshold && dy < this.data.touchDragThreshold) {
+        app.playSfxRotate();
         this.rotateCard(cardId);
       }
     }
@@ -655,14 +677,14 @@ Page({
     const originIndex = this.data.dragOrigin.index;
     const cardId = this.data.draggedCardId;
 
+    let playSnap = false;
+
     if (originType === 'slot') {
-      // 从卡片库拖拽
       if (targetType === 'cell') {
+        playSnap = true;
         const targetCardId = this.data.boardCards[targetIndex];
-        // 更新棋盘
         const boardCards = [...this.data.boardCards];
         boardCards[targetIndex] = cardId;
-        // 更新卡片库
         const slotCardsData = this.data.slotCardsData.map(c => {
           if (c.id === cardId) {
             return { ...c, inSlot: false };
@@ -677,16 +699,19 @@ Page({
         this.updateTargetMatch();
       }
     } else {
-      // 从棋盘拖拽
       if (targetType === 'slot') {
-        // 移回卡片库
+        playSnap = true;
         this.removeCardFromBoard(originIndex);
       } else if (targetType === 'cell') {
         if (targetIndex !== originIndex) {
-          // 无论目标区域是否为空，都交换两个遮板
+          playSnap = true;
           this.swapCards(originIndex, targetIndex);
         }
       }
+    }
+
+    if (playSnap) {
+      app.playSfxSnap();
     }
   },
 
@@ -708,10 +733,12 @@ Page({
   },
 
   handleReset() {
+    app.playSfxClick();
     this.loadLevel(this.data.currentLevel);
   },
 
   handleHint() {
+    app.playSfxClick();
     const hintData = SHAPE_HINTS_DATA[this.data.currentLevel];
     if (hintData && hintData.length > 0) {
       this.setData({
@@ -719,12 +746,15 @@ Page({
         showHintModal: true
       });
     } else {
+      app.playSfxError();
       this.showToast('该关卡暂无提示', '💡');
     }
   },
 
   handleSubmit() {
+    app.playSfxClick();
     if (!this.data.canSubmit) {
+      app.playSfxError();
       this.showToast('请先完成所有卡片放置', '💡');
       return;
     }
@@ -733,15 +763,18 @@ Page({
     const isCorrect = checkAnswer(COMMON_BOARDS, this.data.boardCards, this.data.cardRotations, levelData.target);
 
     if (isCorrect) {
+      app.playSfxWin();
       this.showModal('🎉', '恭喜过关！', `用了 ${this.data.moves} 步完成！`);
       this.setData({ showNextBtn: true });
       this.saveProgress();
     } else {
+      app.playSfxError();
       this.showModal('😢', '不匹配', '可见的动物数量与目标不一致，请重试！');
     }
   },
 
   handleNext() {
+    app.playSfxClick();
     const nextLevel = this.data.currentLevel + 1;
     if (nextLevel >= LEVELS_DATA.length) {
       this.showModal('🏆', '恭喜通关！', '你已经完成了所有关卡！');
@@ -770,10 +803,12 @@ Page({
   },
 
   closeModal() {
+    app.playSfxClick();
     this.setData({ showModal: false });
   },
 
   closeHintModal() {
+    app.playSfxClick();
     this.setData({ showHintModal: false });
   },
 
@@ -787,6 +822,7 @@ Page({
   },
 
   closeTutorial() {
+    app.playSfxClick();
     wx.setStorageSync('tutorialShown', 'true');
     this.setData({ showTutorial: false });
     this.loadLevel(this.data.currentLevel);

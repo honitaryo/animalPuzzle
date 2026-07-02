@@ -1,4 +1,4 @@
-<view class="home-container">
+<view class="home-container" bindtouchstart="onPageTouchStart" capture-bindtouchstart="onPageTouchStart">
   <!-- 加载中遮罩 -->
   <view class="loading-mask" wx:if="{{isLoading}}">
     <view class="loading-content">
@@ -14,11 +14,11 @@
     </view>
     <view class="header-buttons">
       <view class="header-btn" bindtap="handleContinue">
-        <text class="header-btn-icon">▶</text>
+        <view class="header-btn-icon flat-icon-play"></view>
         <text class="header-btn-text">继续</text>
       </view>
       <view class="header-btn" bindtap="handleSettings">
-        <text class="header-btn-icon">⚙️</text>
+        <view class="header-btn-icon flat-icon-settings"></view>
         <text class="header-btn-text">设置</text>
       </view>
     </view>
@@ -40,11 +40,9 @@
       </view>
       <view class="level-info">
         <view class="level-name-row">
-          <text class="level-name">{{item.icon}} {{item.name}}</text>
-          <text class="level-badge {{item.unlocked ? item.badgeClass : 'badge-locked'}}">
-            {{item.badgeText}}
-          </text>
-        </view>
+            <text class="level-name">{{item.icon}} {{item.name}}</text>
+            <view class="level-badge {{item.unlocked ? item.badgeClass : 'badge-locked'}}">{{item.badgeText}}</view>
+          </view>
         <view class="progress-wrap">
           <view class="progress-bar-outer">
             <view 
@@ -88,20 +86,32 @@
   <view class="settings-overlay {{showSettings ? 'active' : ''}}" bindtap="closeSettings">
     <view class="settings-modal" catchtap="stopPropagation">
       <view class="settings-header">
-        <text class="settings-title">⚙️ 设置</text>
+        <view class="settings-title-wrap">
+          <view class="settings-title-icon flat-icon-settings"></view>
+          <text class="settings-title">设置</text>
+        </view>
         <view class="settings-close" bindtap="closeSettings">✕</view>
       </view>
       <view class="settings-content">
         <view class="setting-item">
-          <text class="setting-label">🔊 音效</text>
+          <view class="setting-label-wrap">
+            <view class="setting-icon flat-icon-volume"></view>
+            <text class="setting-label-text">音效</text>
+          </view>
           <view class="toggle-switch {{sfxOn ? 'on' : ''}}" bindtap="toggleSfx"></view>
         </view>
         <view class="setting-item">
-          <text class="setting-label">🎵 背景音乐</text>
+          <view class="setting-label-wrap">
+            <view class="setting-icon flat-icon-music"></view>
+            <text class="setting-label-text">背景音乐</text>
+          </view>
           <view class="toggle-switch {{bgmOn ? 'on' : ''}}" bindtap="toggleBgm"></view>
         </view>
         <view class="setting-item">
-          <text class="setting-label">🗑️ 重置进度</text>
+          <view class="setting-label-wrap">
+            <view class="setting-icon flat-icon-trash"></view>
+            <text class="setting-label-text">重置进度</text>
+          </view>
           <view wx:if="{{!resetConfirmPhase}}" class="reset-btn" bindtap="handleReset">重置</view>
           <view wx:else class="reset-confirm">
             <view class="reset-confirm-btn cancel" bindtap="cancelReset">取消</view>

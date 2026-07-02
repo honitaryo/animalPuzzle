@@ -101,8 +101,152 @@
 }
 
 .header-btn-icon {
-  font-size: 40rpx;
+  width: 36rpx;
+  height: 36rpx;
   line-height: 1;
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 扁平风格：播放（继续）图标 — 实心三角形 */
+.flat-icon-play {
+  width: 0;
+  height: 0;
+  margin-left: 4rpx;
+  border-left: 24rpx solid #8B5A2B;
+  border-top: 15rpx solid transparent;
+  border-bottom: 15rpx solid transparent;
+}
+
+/* 扁平风格：设置图标 — 简洁滑块风格 */
+.flat-icon-settings {
+  width: 36rpx;
+  height: 36rpx;
+  position: relative;
+}
+
+.flat-icon-settings::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7rpx;
+  width: 36rpx;
+  height: 4rpx;
+  background: #8B5A2B;
+  border-radius: 2rpx;
+  box-shadow: 0 9rpx 0 0 #8B5A2B, 0 18rpx 0 0 #8B5A2B;
+}
+
+.flat-icon-settings::after {
+  content: '';
+  position: absolute;
+  right: 2rpx;
+  top: 4rpx;
+  width: 8rpx;
+  height: 10rpx;
+  background: #8B5A2B;
+  border-radius: 2rpx;
+  box-shadow: -16rpx 9rpx 0 0 #8B5A2B, -6rpx 18rpx 0 0 #8B5A2B;
+}
+
+/* 扁平风格：音量图标 — 简洁喇叭 */
+.flat-icon-volume {
+  width: 36rpx;
+  height: 36rpx;
+  position: relative;
+}
+
+.flat-icon-volume::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12rpx;
+  width: 12rpx;
+  height: 12rpx;
+  background: #8B5A2B;
+  border-radius: 2rpx;
+}
+
+.flat-icon-volume::after {
+  content: '';
+  position: absolute;
+  left: 8rpx;
+  top: 6rpx;
+  width: 0;
+  height: 0;
+  border-right: 22rpx solid #8B5A2B;
+  border-top: 12rpx solid transparent;
+  border-bottom: 12rpx solid transparent;
+}
+
+/* 扁平风格：音乐图标 — 🎵音符效果 */
+.flat-icon-music {
+  width: 36rpx;
+  height: 36rpx;
+  position: relative;
+  background: linear-gradient(#8B5A2B, #8B5A2B) no-repeat;
+  background-size: 18rpx 4rpx;
+  background-position: 9rpx 5rpx;
+  border-radius: 2rpx;
+}
+
+.flat-icon-music::before {
+  content: '';
+  position: absolute;
+  left: 9rpx;
+  top: 5rpx;
+  width: 4rpx;
+  height: 20rpx;
+  background: #8B5A2B;
+  border-radius: 2rpx 0 0 2rpx;
+  box-shadow: 14rpx 2rpx 0 0 #8B5A2B;
+}
+
+.flat-icon-music::after {
+  content: '';
+  position: absolute;
+  left: 3rpx;
+  top: 22rpx;
+  width: 13rpx;
+  height: 10rpx;
+  background: #8B5A2B;
+  border-radius: 50%;
+  transform: rotate(-8deg);
+  box-shadow: 17rpx 3rpx 0 0 #8B5A2B;
+}
+
+/* 扁平风格：垃圾桶图标 — 简洁圆润 */
+.flat-icon-trash {
+  width: 36rpx;
+  height: 36rpx;
+  position: relative;
+}
+
+.flat-icon-trash::before {
+  content: '';
+  position: absolute;
+  left: 6rpx;
+  top: 8rpx;
+  width: 24rpx;
+  height: 4rpx;
+  background: #8B5A2B;
+  border-radius: 2rpx;
+}
+
+.flat-icon-trash::after {
+  content: '';
+  position: absolute;
+  left: 10rpx;
+  top: 14rpx;
+  width: 16rpx;
+  height: 20rpx;
+  border: 4rpx solid #8B5A2B;
+  border-top: none;
+  border-radius: 0 0 4rpx 4rpx;
+  box-sizing: border-box;
 }
 
 .header-btn-text {
@@ -187,15 +331,35 @@
 }
 
 .level-badge {
-  padding: 8rpx 20rpx;
-  border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44rpx;
+  padding: 0 20rpx;
+  border-radius: 22rpx;
   font-size: 24rpx;
-  font-weight: 500;
+  font-weight: 600;
+  line-height: 44rpx;
+  white-space: nowrap;
+  box-sizing: border-box;
 }
 
-.badge-grass {
-  background: #E8F5E0;
-  color: #7EC850;
+.badge-progressing {
+  background: linear-gradient(135deg, #FFF0D0 0%, #FFE5A0 100%);
+  color: #C07000;
+  border: 1rpx solid rgba(255, 153, 51, 0.3);
+}
+
+.badge-completed {
+  background: linear-gradient(135deg, #D0F0D8 0%, #A8E6B0 100%);
+  color: #2E7D32;
+  border: 1rpx solid rgba(76, 175, 80, 0.3);
+}
+
+.badge-locked {
+  background: #E8E8E8;
+  color: #999;
+  border: 1rpx solid rgba(0, 0, 0, 0.05);
 }
 
 .badge-jungle {
@@ -412,15 +576,30 @@
   margin-bottom: 40rpx;
 }
 
+.settings-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.settings-title-icon {
+  width: 40rpx;
+  height: 40rpx;
+  flex-shrink: 0;
+}
+
 .settings-title {
   font-size: 36rpx;
   font-weight: bold;
   color: #3D3027;
+  line-height: 1;
 }
 
 .settings-close {
   font-size: 32rpx;
   color: #999;
+  padding: 8rpx;
+  line-height: 1;
 }
 
 .settings-content {
@@ -433,6 +612,24 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.setting-label-wrap {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.setting-icon {
+  width: 36rpx;
+  height: 36rpx;
+  flex-shrink: 0;
+}
+
+.setting-label-text {
+  font-size: 30rpx;
+  color: #3D3027;
+  line-height: 1;
 }
 
 .setting-label {

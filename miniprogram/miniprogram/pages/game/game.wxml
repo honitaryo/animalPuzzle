@@ -1,4 +1,4 @@
-<view class="game-container">
+<view class="game-container" bindtouchstart="onPageTouchStart" capture-bindtouchstart="onPageTouchStart">
   <view class="target-panel">
     <text class="target-title">🎯 目标</text>
     <view class="target-list">
@@ -93,27 +93,38 @@
   </view>
 
   <view class="control-panel">
-    <view class="control-btn" bindtap="handleReset">
-      <text class="btn-icon">🔄</text>
+    <view class="control-btn reset-btn" bindtap="handleReset">
+      <view class="flat-icon flat-icon-reset"></view>
       <text class="btn-text">重置</text>
     </view>
-    <view class="control-btn" bindtap="handleHint">
-      <text class="btn-icon">💡</text>
+    <view class="control-btn hint-btn" bindtap="handleHint">
+      <view class="flat-icon flat-icon-bulb"></view>
       <text class="btn-text">提示</text>
     </view>
     <view class="submit-btn {{canSubmit ? '' : 'disabled'}}" bindtap="handleSubmit">
-      <text class="submit-text">提交答案</text>
+      <view class="submit-inner">
+        <view class="flat-icon flat-icon-check"></view>
+        <text class="submit-text">提交答案</text>
+      </view>
     </view>
   </view>
 
   <view class="modal-overlay {{showModal ? 'show' : ''}}" bindtap="closeModal">
-    <view class="modal-content" catchtap="stopPropagation">
-      <text class="modal-icon">{{modalIcon}}</text>
+    <view class="modal-content {{showNextBtn ? 'modal-win' : 'modal-info'}}" catchtap="stopPropagation">
+      <view class="modal-accent-bar"></view>
+      <view class="modal-icon-wrap">
+        <text class="modal-icon">{{modalIcon}}</text>
+      </view>
       <text class="modal-title">{{modalTitle}}</text>
       <text class="modal-message">{{modalMessage}}</text>
       <view class="modal-buttons">
-        <view wx:if="{{showNextBtn}}" class="modal-btn primary" bindtap="handleNext">下一关 →</view>
         <view class="modal-btn secondary" bindtap="closeModal">确定</view>
+        <view wx:if="{{showNextBtn}}" class="modal-btn primary" bindtap="handleNext">
+          <view class="modal-btn-inner">
+            <text>下一关</text>
+            <view class="flat-icon-arrow-right"></view>
+          </view>
+        </view>
       </view>
     </view>
   </view>
