@@ -3,8 +3,8 @@ const {
   ANIMALS, 
   CARDS, 
   COMMON_BOARDS, 
-  LEVELS_DATA, 
-  SHAPE_HINTS_DATA,
+  getLevelsData,
+  getShapeHintsData,
   rotateShape,
   checkAnswer,
   countVisibleAnimals
@@ -66,6 +66,7 @@ Page({
     toastIcon: '',
     toastMsg: '',
     showNextBtn: false,
+    showHomeBtn: false,
     canSubmit: false,
     moves: 0,
     isDragging: false,
@@ -305,7 +306,8 @@ Page({
   },
 
   loadLevel(levelIndex) {
-    const levelData = LEVELS_DATA[levelIndex];
+    const levelsData = getLevelsData(this.data.difficulty);
+    const levelData = levelsData[levelIndex];
     if (!levelData) {
       this.showToast('该关卡不存在', '❌');
       return;
@@ -837,7 +839,8 @@ Page({
 
   updateTargetMatch() {
     const visibleAnimals = countVisibleAnimals(COMMON_BOARDS, this.data.boardCards, this.data.cardRotations);
-    const levelData = LEVELS_DATA[this.data.currentLevel];
+    const levelsData = getLevelsData(this.data.difficulty);
+    const levelData = levelsData[this.data.currentLevel];
     
     const targetAnimals = this.data.targetAnimals.map(item => {
       const visibleCount = visibleAnimals[item.animal] || 0;
@@ -859,7 +862,8 @@ Page({
 
   handleHint() {
     app.playSfxClick();
-    const hintData = SHAPE_HINTS_DATA[this.data.currentLevel];
+    const hintsData = getShapeHintsData(this.data.difficulty);
+    const hintData = hintsData[this.data.currentLevel];
     if (hintData && hintData.length > 0) {
       this.setData({
         hintShapes: this.buildHintShapes(hintData),
@@ -879,14 +883,32 @@ Page({
       return;
     }
 
-    const levelData = LEVELS_DATA[this.data.currentLevel];
+    const levelsData = getLevelsData(this.data.difficulty);
+    const levelData = levelsData[this.data.currentLevel];
     const isCorrect = checkAnswer(COMMON_BOARDS, this.data.boardCards, this.data.cardRotations, levelData.target);
+    const isLastLevel = this.data.currentLevel === levelsData.length - 1;
 
     if (isCorrect) {
       app.playSfxWin();
-      this.showModal('🎉', '恭喜过关！', `用了 ${this.data.moves} 步完成！`);
-      this.setData({ showNextBtn: true });
       this.saveProgress();
+
+      if (isLastLevel) {
+        const diffs = app.globalData.difficultyLevels;
+        const cur = diffs.find(d => d.id === this.data.difficulty);
+        const next = diffs.find(d => d.id === this.data.difficulty + 1);
+        const curName = cur ? cur.name : '本难度';
+        if (next) {
+          const msg = `恭喜通关「${curName}」全部关卡！\n已解锁「${next.name}」，继续冒险吧！`;
+          this.showModal('🏆', `通关${curName}`, msg);
+        } else {
+          const msg = '恭喜你完成了所有难度所有关卡！\n你是真正的动物大师！🦁🦏🐯🐘🦓🦌';
+          this.showModal('🏆', '全部通关！', msg);
+        }
+        this.setData({ showHomeBtn: true, showNextBtn: false });
+      } else {
+        this.showModal('🎉', '恭喜过关！', `用了 ${this.data.moves} 步完成！`);
+        this.setData({ showNextBtn: true });
+      }
     } else {
       app.playSfxError();
       this.showModal('😢', '不匹配', '可见的动物数量与目标不一致，请重试！');
@@ -896,8 +918,8 @@ Page({
   handleNext() {
     app.playSfxClick();
     const nextLevel = this.data.currentLevel + 1;
-    if (nextLevel >= LEVELS_DATA.length) {
-      this.showModal('🏆', '恭喜通关！', '你已经完成了所有关卡！');
+    if (nextLevel >= getLevelsData(this.data.difficulty).length) {
+      // 最后一关已在 handleSubmit 中处理，此处为安全兜底
       return;
     }
     this.closeModal();
@@ -957,7 +979,12 @@ Page({
 
   closeModal() {
     app.playSfxClick();
-    this.setData({ showModal: false });
+    this.setData({ showModal: false, showHomeBtn: false });
+  },
+
+  handleGoHome() {
+    app.playSfxClick();
+    wx.navigateBack({ delta: 1 });
   },
 
   closeHintModal() {

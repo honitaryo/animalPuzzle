@@ -633,6 +633,12 @@
   color: #7A664C;
 }
 
+.modal-btn.home-btn {
+  flex: none;
+  width: 60%;
+  min-width: 240rpx;
+}
+
 .modal-btn-inner {
   display: flex;
   align-items: center;

@@ -115,15 +115,16 @@
   </view>
 
   <view class="modal-overlay {{showModal ? 'show' : ''}}" bindtap="closeModal">
-    <view class="modal-content {{showNextBtn ? 'modal-win' : 'modal-info'}}" catchtap="stopPropagation">
+    <view class="modal-content {{showNextBtn || showHomeBtn ? 'modal-win' : 'modal-info'}}" catchtap="stopPropagation">
       <view class="modal-accent-bar"></view>
       <view class="modal-icon-wrap">
         <text class="modal-icon">{{modalIcon}}</text>
       </view>
       <text class="modal-title">{{modalTitle}}</text>
-      <text class="modal-message">{{modalMessage}}</text>
+      <text class="modal-message" wx:if="{{modalMessage}}">{{modalMessage}}</text>
       <view class="modal-buttons">
-        <view class="modal-btn secondary" bindtap="closeModal">确定</view>
+        <view wx:if="{{showHomeBtn}}" class="modal-btn primary home-btn" bindtap="handleGoHome">确定</view>
+        <view wx:else class="modal-btn secondary" bindtap="closeModal">确定</view>
         <view wx:if="{{showNextBtn}}" class="modal-btn primary" bindtap="handleNext">
           <view class="modal-btn-inner">
             <text>下一关</text>

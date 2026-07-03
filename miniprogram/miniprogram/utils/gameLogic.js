@@ -78,7 +78,7 @@ const COMMON_BOARDS = [
   ]
 ];
 
-const LEVELS_DATA = [
+const LEVELS_DATA_BEGINNER = [
   { level: 1,  target: { ELEPHANT: 5 },                       hint: '保留5只大象' },
   { level: 2,  target: { GAZELLE: 5 },                        hint: '保留5只羚羊' },
   { level: 3,  target: { LION: 4 },                           hint: '保留4只狮子' },
@@ -101,7 +101,7 @@ const LEVELS_DATA = [
   { level: 20, target: { ZEBRA: 1, GAZELLE: 1, LION: 1 },     hint: '保留1只斑马、1只羚羊和1只狮子' }
 ];
 
-const SHAPE_HINTS_DATA = {
+const SHAPE_HINTS_DATA_BEGINNER = {
   0: [
     { name: 'SHAPE_A', rotation: 1, label: '顺时针旋转 90 度' },
     { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度' },
@@ -159,7 +159,7 @@ const SHAPE_HINTS_DATA = {
   9: [
     { name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' },
     { name: 'SHAPE_B', rotation: 0, label: '不旋转' },
-    { name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_C', rotation: 3, label: '顺时针旋转 270 度' },
     { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度' }
   ],
   10: [
@@ -224,6 +224,27 @@ const SHAPE_HINTS_DATA = {
   ]
 };
 
+// 丛林探索难度关卡（占位数据，稍后替换）
+const LEVELS_DATA_ADEPT = LEVELS_DATA_BEGINNER.map(l => ({ ...l }));
+
+// 丛林探索难度提示（占位数据，稍后替换）
+const SHAPE_HINTS_DATA_ADEPT = {};
+for (const key of Object.keys(SHAPE_HINTS_DATA_BEGINNER)) {
+  SHAPE_HINTS_DATA_ADEPT[key] = SHAPE_HINTS_DATA_BEGINNER[key].map(h => ({ ...h }));
+}
+
+// 按难度获取关卡数据
+function getLevelsData(difficulty) {
+  if (difficulty === 2) return LEVELS_DATA_ADEPT;
+  return LEVELS_DATA_BEGINNER;
+}
+
+// 按难度获取提示数据
+function getShapeHintsData(difficulty) {
+  if (difficulty === 2) return SHAPE_HINTS_DATA_ADEPT;
+  return SHAPE_HINTS_DATA_BEGINNER;
+}
+
 function rotateShape(shape, rotations) {
   const rotated = [];
   for (const pos of shape) {
@@ -285,8 +306,12 @@ module.exports = {
   CARD_SHAPES,
   CARDS,
   COMMON_BOARDS,
-  LEVELS_DATA,
-  SHAPE_HINTS_DATA,
+  LEVELS_DATA_BEGINNER,
+  LEVELS_DATA_ADEPT,
+  SHAPE_HINTS_DATA_BEGINNER,
+  SHAPE_HINTS_DATA_ADEPT,
+  getLevelsData,
+  getShapeHintsData,
   rotateShape,
   countVisibleAnimals,
   checkAnswer
