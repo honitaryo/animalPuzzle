@@ -47,7 +47,7 @@ Page({
         title: '使用卡片',
         lines: [
           '👆 点击卡片：顺时针旋转 90°',
-          '👆👆 拖拽卡片：放到棋盘遮住动物',
+          '👆 拖拽卡片：放到棋盘遮住动物',
           '↩️ 拖回卡槽：取回已放置的卡片',
           '🔄 4 张卡片需全部用上'
         ]
@@ -80,7 +80,10 @@ Page({
     touchStartTime: 0,
     touchStartPos: { x: 0, y: 0 },
     touchDragThreshold: 10,
-    touchStartTimeThreshold: 100
+    touchStartTimeThreshold: 100,
+    showCountdown: false,
+    countdownLevel: 1,
+    countdownNumber: 3
   },
 
   onLoad(options) {
@@ -97,9 +100,9 @@ Page({
       title: `第 ${level} 关`
     });
 
-    // 先加载关卡数据，布局在 onReady 完成后再测量并显示引导
     this.loadLevel(level - 1);
-    this._shouldShowTutorial = (level === 1);
+    const tutorialShown = !!wx.getStorageSync('tutorialShown');
+    this._shouldShowTutorial = (level === 1 && !tutorialShown);
   },
 
   onReady() {
@@ -188,6 +191,10 @@ Page({
 
   onHide() {
     app.stopBgm();
+    if (this._countdownTimer) {
+      clearTimeout(this._countdownTimer);
+      this._countdownTimer = null;
+    }
   },
 
   onUnload() {
@@ -195,6 +202,10 @@ Page({
     if (this.frameId) {
       cancelAnimationFrame(this.frameId);
       this.frameId = null;
+    }
+    if (this._countdownTimer) {
+      clearTimeout(this._countdownTimer);
+      this._countdownTimer = null;
     }
   },
 
@@ -889,8 +900,41 @@ Page({
       this.showModal('🏆', '恭喜通关！', '你已经完成了所有关卡！');
       return;
     }
-    this.loadLevel(nextLevel);
     this.closeModal();
+    this.loadLevel(nextLevel);
+    wx.nextTick(() => {
+      this.startCountdown(nextLevel);
+    });
+  },
+
+  startCountdown(nextLevelIndex) {
+    const countdownLevel = nextLevelIndex + 1;
+    this._countdownTimer = null;
+    this.setData({
+      showCountdown: true,
+      countdownLevel,
+      countdownNumber: 3
+    });
+
+    const steps = [2, 1, 'GO'];
+    let idx = 0;
+
+    const tick = () => {
+      if (idx >= steps.length) {
+        this.finishCountdown();
+        return;
+      }
+      this.setData({ countdownNumber: steps[idx] });
+      idx++;
+      this._countdownTimer = setTimeout(tick, 800);
+    };
+
+    this._countdownTimer = setTimeout(tick, 800);
+  },
+
+  finishCountdown() {
+    this.setData({ showCountdown: false });
+    this._countdownTimer = null;
   },
 
   async saveProgress() {
@@ -932,12 +976,20 @@ Page({
 
   closeTutorial() {
     app.playSfxClick();
+    wx.setStorageSync('tutorialShown', true);
     if (this.frameId) {
       cancelAnimationFrame(this.frameId);
       this.frameId = null;
     }
     this.setData({ showTutorial: false, tutorialStep: 1, highlightRect: null });
     this.loadLevel(this.data.currentLevel);
+  },
+
+  showTutorialManual() {
+    app.playSfxClick();
+    if (this.data.showTutorial) return;
+    this.setData({ tutorialStep: 1 });
+    this.measureTargetsAndShowTutorial();
   },
 
   // 引导下一步 / 完成引导

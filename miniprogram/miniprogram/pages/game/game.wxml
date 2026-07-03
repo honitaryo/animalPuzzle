@@ -1,6 +1,11 @@
 <view class="game-container" bindtouchstart="onPageTouchStart" capture-bindtouchstart="onPageTouchStart">
   <view class="target-panel">
-    <text class="target-title">🎯 目标</text>
+    <view class="target-header">
+      <text class="target-title">🎯 目标</text>
+      <view class="tutorial-icon-btn" bindtap="showTutorialManual">
+        <view class="flat-icon flat-icon-book"></view>
+      </view>
+    </view>
     <view class="target-list">
       <view wx:for="{{targetAnimals}}" wx:key="animal" class="target-item {{item.matched ? 'matched' : ''}}">
         <text class="target-animal">{{item.emoji}}</text>
@@ -213,6 +218,16 @@
         class="shape-cell"
         style="top: {{shapeCell.top}}%; left: {{shapeCell.left}}%;"
       ></view>
+    </view>
+  </view>
+
+  <!-- 下一关倒计时浮框 -->
+  <view class="countdown-overlay {{showCountdown ? 'show' : ''}}">
+    <view class="countdown-card">
+      <view class="countdown-bar"></view>
+      <text class="countdown-label">准备进入</text>
+      <text class="countdown-level">第 {{countdownLevel}} 关</text>
+      <view class="countdown-number {{countdownNumber === 'GO' ? 'go' : ''}}">{{countdownNumber}}</view>
     </view>
   </view>
 </view>

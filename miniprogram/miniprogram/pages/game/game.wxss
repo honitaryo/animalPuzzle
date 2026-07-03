@@ -71,15 +71,44 @@
   border-radius: 20rpx;
   padding: 24rpx;
   margin-bottom: 24rpx;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.target-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4rpx;
+  min-height: 64rpx;
 }
 
 .target-title {
   font-size: 28rpx;
   color: #3D3027;
   font-weight: 600;
-  display: block;
-  margin-bottom: 16rpx;
+}
+
+.tutorial-icon-btn {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3rpx 10rpx rgba(61, 48, 39, 0.10);
+  transition: transform 0.1s ease;
+}
+
+.tutorial-icon-btn:active {
+  transform: translateY(-50%) scale(0.94);
 }
 
 .target-list {
@@ -108,6 +137,33 @@
   font-size: 30rpx;
   font-weight: bold;
   color: #3D3027;
+}
+
+.flat-icon-book {
+  position: relative;
+  width: 32rpx;
+  height: 32rpx;
+  border: 4rpx solid #C4823E;
+  border-radius: 4rpx 4rpx 2rpx 2rpx;
+}
+.flat-icon-book::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -4rpx;
+  bottom: -4rpx;
+  width: 0;
+  border-left: 4rpx solid #C4823E;
+}
+.flat-icon-book::after {
+  content: '';
+  position: absolute;
+  left: 6rpx;
+  right: 6rpx;
+  top: 6rpx;
+  height: 4rpx;
+  background: #C4823E;
+  box-shadow: 0 8rpx 0 #C4823E;
 }
 
 .game-board {
@@ -330,7 +386,10 @@
 }
 
 .reset-btn {
-  background: #FFEDE3;
+  background: #E8ECF0;
+}
+.reset-btn .btn-text {
+  color: #6B7A8F;
 }
 
 .hint-btn {
@@ -385,7 +444,7 @@
 .flat-icon-reset {
   width: 36rpx;
   height: 36rpx;
-  border: 5rpx solid #C8713A;
+  border: 5rpx solid #6B7A8F;
   border-radius: 50%;
   border-right-color: transparent;
   position: relative;
@@ -397,7 +456,7 @@
   right: -2rpx;
   width: 0;
   height: 0;
-  border-left: 10rpx solid #C8713A;
+  border-left: 10rpx solid #6B7A8F;
   border-top: 7rpx solid transparent;
   border-bottom: 7rpx solid transparent;
   transform: rotate(25deg);
@@ -920,4 +979,104 @@
 .drop-target-active {
   border: 4rpx dashed #F0B93C !important;
   background: rgba(240, 185, 60, 0.1) !important;
+}
+
+.countdown-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(61, 48, 39, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.countdown-overlay.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.countdown-card {
+  position: relative;
+  width: 560rpx;
+  background: #FFFBF3;
+  border-radius: 36rpx;
+  overflow: hidden;
+  text-align: center;
+  padding: 56rpx 48rpx 72rpx 48rpx;
+  box-shadow: 0 30rpx 80rpx rgba(61, 48, 39, 0.30);
+  transform: scale(0.85) translateY(20rpx);
+  opacity: 0;
+  transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.28s ease;
+}
+
+.countdown-overlay.show .countdown-card {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+.countdown-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10rpx;
+  background: linear-gradient(90deg, #7EC850, #A5D96B, #F0B93C);
+}
+
+.countdown-label {
+  display: block;
+  font-size: 28rpx;
+  color: #8B7355;
+  font-weight: 500;
+  margin-top: 12rpx;
+  letter-spacing: 4rpx;
+}
+
+.countdown-level {
+  display: block;
+  font-size: 52rpx;
+  font-weight: 800;
+  color: #3D3027;
+  margin: 12rpx 0 52rpx 0;
+  letter-spacing: 2rpx;
+}
+
+.countdown-number {
+  width: 180rpx;
+  height: 180rpx;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FFF5D9 0%, #FFE9B8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 120rpx;
+  font-weight: 900;
+  color: #D4951F;
+  box-shadow: 0 10rpx 32rpx rgba(240, 185, 60, 0.30);
+  line-height: 1;
+  transform: scale(0.6);
+  opacity: 0;
+  animation: countdown-pop 1s ease-in-out infinite;
+}
+
+.countdown-number.go {
+  background: linear-gradient(135deg, #E8F5E0 0%, #CAEDC3 100%);
+  color: #5CB85C;
+  box-shadow: 0 10rpx 32rpx rgba(126, 200, 80, 0.35);
+  animation: countdown-pop 0.8s ease-in-out 1;
+}
+
+@keyframes countdown-pop {
+  0% { transform: scale(0.5); opacity: 0; }
+  20% { transform: scale(1.15); opacity: 1; }
+  55% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.7); opacity: 0; }
 }

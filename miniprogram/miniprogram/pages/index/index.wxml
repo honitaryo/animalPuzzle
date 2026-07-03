@@ -9,8 +9,7 @@
 
   <view class="header">
     <view class="title-wrap">
-      <image class="title-icon" src="/images/logo.png" mode="aspectFit"></image>
-      <text class="title">动物捉迷藏</text>
+      <image class="title-icon" src="/images/newLogo.png" mode="aspectFit"></image>
     </view>
     <view class="header-buttons">
       <view class="header-btn" bindtap="handleContinue">
