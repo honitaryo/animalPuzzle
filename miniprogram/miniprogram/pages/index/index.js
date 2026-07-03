@@ -49,7 +49,7 @@ Page({
     });
     this.loadProgress();
     if (app.globalData.bgmOn !== false) {
-      app.startBgm();
+      app.resumeBgm();
     }
   },
 
@@ -58,7 +58,8 @@ Page({
   },
 
   onHide() {
-    app.stopBgm();
+    // 切到其他页面时只暂停,不停止;回到页面时 onShow 再 resume
+    app.pauseBgm();
   },
 
   async loadProgress() {

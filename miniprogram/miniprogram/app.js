@@ -168,6 +168,14 @@ App({
     }
   },
 
+  /**
+   * 设置 BGM 源 (用于 BackgroundAudioManager)
+   * 建议在 onLaunch 调用,之后 BGM 才能跨页面无缝播放
+   */
+  setBgmSource(src, title, cover) {
+    audioManager.setBgmSource(src, title, cover);
+  },
+
   playSfxClick() {
     audioManager.playClick();
   },
@@ -198,6 +206,14 @@ App({
 
   primeAudio() {
     audioManager.prime();
+  },
+
+  pauseBgm() {
+    audioManager.pauseBgm();
+  },
+
+  resumeBgm() {
+    audioManager.resumeBgm();
   },
 
   globalData: {}

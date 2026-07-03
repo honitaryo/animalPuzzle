@@ -181,8 +181,9 @@ Page({
 
   onShow() {
     app.primeAudio();
+    // BackgroundAudioManager 是全局的,只需在全局 bgmOn 时续播
     if (app.globalData.bgmOn !== false) {
-      app.startBgm();
+      app.resumeBgm();
     }
   },
 
@@ -191,7 +192,8 @@ Page({
   },
 
   onHide() {
-    app.stopBgm();
+    // 切到其他页面时只暂停,不停止;回到页面时 onShow 再 resume
+    app.pauseBgm();
     if (this._countdownTimer) {
       clearTimeout(this._countdownTimer);
       this._countdownTimer = null;
