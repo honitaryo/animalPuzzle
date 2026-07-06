@@ -1068,21 +1068,21 @@
   color: #D4951F;
   box-shadow: 0 10rpx 32rpx rgba(240, 185, 60, 0.30);
   line-height: 1;
-  transform: scale(0.6);
-  opacity: 0;
-  animation: countdown-pop 1s ease-in-out infinite;
+  opacity: 1;
+  animation: countdown-pop 0.8s ease-in-out infinite;
 }
 
 .countdown-number.go {
   background: linear-gradient(135deg, #E8F5E0 0%, #CAEDC3 100%);
   color: #5CB85C;
   box-shadow: 0 10rpx 32rpx rgba(126, 200, 80, 0.35);
-  animation: countdown-pop 0.8s ease-in-out 1;
 }
 
 @keyframes countdown-pop {
-  0% { transform: scale(0.5); opacity: 0; }
-  20% { transform: scale(1.15); opacity: 1; }
-  55% { transform: scale(1); opacity: 1; }
-  100% { transform: scale(0.7); opacity: 0; }
+  0% { transform: scale(0.7); }
+  35% { transform: scale(1.08); }
+  55% { transform: scale(0.96); }
+  72% { transform: scale(1.02); }
+  85% { transform: scale(0.98); }
+  100% { transform: scale(0.7); }
 }
