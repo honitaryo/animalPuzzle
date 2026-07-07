@@ -375,15 +375,167 @@ const SHAPE_HINTS_DATA_ADEPT = {
   ]
 };
 
+// 沼泽挑战难度关卡 (高难度: 多动物组合, 6-9 只动物总数)
+const LEVELS_DATA_PRO = [
+  { level: 1, target: { ELEPHANT: 4, LION: 2, GAZELLE: 1 },                hint: '保留4只大象、2只狮子和1只羚羊' },
+  { level: 2, target: { ZEBRA: 4, GAZELLE: 1, ELEPHANT: 1 },               hint: '保留4只斑马、1只羚羊和1只大象' },
+  { level: 3, target: { ELEPHANT: 4, ZEBRA: 1, GAZELLE: 2 },               hint: '保留4只大象、1只斑马和2只羚羊' },
+  { level: 4, target: { LION: 3, RHINO: 1, ZEBRA: 3 },                     hint: '保留3只狮子、1只犀牛和3只斑马' },
+  { level: 5, target: { GAZELLE: 2, LION: 2, ELEPHANT: 2, ZEBRA: 2 },      hint: '保留2只羚羊、2只狮子、2只大象和2只斑马' },
+  { level: 6, target: { ELEPHANT: 1, RHINO: 1, ZEBRA: 1, LION: 4 },        hint: '保留1只大象、1只犀牛、1只斑马和4只狮子' },
+  { level: 7, target: { ELEPHANT: 2, LION: 3, ZEBRA: 2 },                  hint: '保留2只大象、3只狮子和2只斑马' },
+  { level: 8, target: { GAZELLE: 2, ELEPHANT: 3, RHINO: 1, ZEBRA: 1, LION: 1 }, hint: '保留2只羚羊、3只大象、1只犀牛、1只斑马和1只狮子' },
+  { level: 9, target: { LION: 1, RHINO: 1, GAZELLE: 2, ZEBRA: 2, ELEPHANT: 1 }, hint: '保留1只狮子、1只犀牛、2只羚羊、2只斑马和1只大象' },
+  { level: 10, target: { ELEPHANT: 2, ZEBRA: 2, LION: 2 },                  hint: '保留2只大象、2只斑马和2只狮子' },
+  { level: 11, target: { RHINO: 2, ZEBRA: 2, GAZELLE: 1, LION: 1 },         hint: '保留2只犀牛、2只斑马、1只羚羊和1只狮子' },
+  { level: 12, target: { ELEPHANT: 2, ZEBRA: 1, RHINO: 1, GAZELLE: 1, LION: 2 }, hint: '保留2只大象、1只斑马、1只犀牛、1只羚羊和2只狮子' },
+  { level: 13, target: { ZEBRA: 1, GAZELLE: 2, RHINO: 1, LION: 2 },         hint: '保留1只斑马、2只羚羊、1只犀牛和2只狮子' },
+  { level: 14, target: { ELEPHANT: 2, ZEBRA: 1, RHINO: 3 },                 hint: '保留2只大象、1只斑马和3只犀牛' },
+  { level: 15, target: { ZEBRA: 1, ELEPHANT: 3, RHINO: 3 },                 hint: '保留1只斑马、3只大象和3只犀牛' },
+  { level: 16, target: { ZEBRA: 1, LION: 1, ELEPHANT: 3, RHINO: 3 },       hint: '保留1只斑马、1只狮子、3只大象和3只犀牛' },
+  { level: 17, target: { ELEPHANT: 3, LION: 3 },                            hint: '保留3只大象和3只狮子' },
+  { level: 18, target: { RHINO: 1, ELEPHANT: 3, LION: 3 },                  hint: '保留1只犀牛、3只大象和3只狮子' },
+  { level: 19, target: { GAZELLE: 1, LION: 2, ELEPHANT: 3 },                hint: '保留1只羚羊、2只狮子和3只大象' },
+  { level: 20, target: { GAZELLE: 2, LION: 2, ELEPHANT: 3 },                hint: '保留2只羚羊、2只狮子和3只大象' }
+];
+
+// 沼泽挑战难度提示（自动求解生成）
+// 求解逻辑: 遍历 4!×4^4 = 6144 种组合 (卡牌放到任意棋盘 + 任意旋转)
+// cardRotations 按 card ID 索引: [SHAPE_A, SHAPE_B, SHAPE_C, SHAPE_D]
+const SHAPE_HINTS_DATA_PRO = {
+  0: [
+    { name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_B', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_C', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  1: [
+    { name: 'SHAPE_A', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_C', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  2: [
+    { name: 'SHAPE_A', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_C', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  3: [
+    { name: 'SHAPE_A', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_C', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  4: [
+    { name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_C', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  5: [
+    { name: 'SHAPE_A', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_C', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度' }
+  ],
+  6: [
+    { name: 'SHAPE_A', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_B', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_C', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  7: [
+    { name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  8: [
+    { name: 'SHAPE_A', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_C', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  9: [
+    { name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_C', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  10: [
+    { name: 'SHAPE_A', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_B', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_C', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度' }
+  ],
+  11: [
+    { name: 'SHAPE_A', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_B', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_C', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  12: [
+    { name: 'SHAPE_A', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_B', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_C', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  13: [
+    { name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_B', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_C', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  14: [
+    { name: 'SHAPE_A', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_B', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_C', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  15: [
+    { name: 'SHAPE_A', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_B', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_C', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  16: [
+    { name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_B', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_C', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  17: [
+    { name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度' },
+    { name: 'SHAPE_C', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  18: [
+    { name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_B', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ],
+  19: [
+    { name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' },
+    { name: 'SHAPE_B', rotation: 1, label: '顺时针旋转 90 度' },
+    { name: 'SHAPE_C', rotation: 0, label: '不旋转' },
+    { name: 'SHAPE_D', rotation: 0, label: '不旋转' }
+  ]
+};
+
 // 按难度获取关卡数据
 function getLevelsData(difficulty) {
   if (difficulty === 2) return LEVELS_DATA_ADEPT;
+  if (difficulty === 3) return LEVELS_DATA_PRO;
   return LEVELS_DATA_BEGINNER;
 }
 
 // 按难度获取提示数据
 function getShapeHintsData(difficulty) {
   if (difficulty === 2) return SHAPE_HINTS_DATA_ADEPT;
+  if (difficulty === 3) return SHAPE_HINTS_DATA_PRO;
   return SHAPE_HINTS_DATA_BEGINNER;
 }
 
@@ -450,8 +602,10 @@ module.exports = {
   COMMON_BOARDS,
   LEVELS_DATA_BEGINNER,
   LEVELS_DATA_ADEPT,
+  LEVELS_DATA_PRO,
   SHAPE_HINTS_DATA_BEGINNER,
   SHAPE_HINTS_DATA_ADEPT,
+  SHAPE_HINTS_DATA_PRO,
   getLevelsData,
   getShapeHintsData,
   rotateShape,
