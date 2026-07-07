@@ -19,13 +19,12 @@ class AudioManager {
     this.bgmTitle = '转转思维卡 BGM'; // 系统通知显示的标题
     this.bgmCover = '';               // 封面图 (可选)
 
-    // 兜底方案: WebAudio 合成循环 (当 src 为空时使用)
-    this.fallbackInterval = null;
-    this.fallbackBgmNode = null;
-    this.fallbackCurrentNode = null;
-    this.fallbackNoteIndex = 0;
-    this.fallbackVariantIndex = 0;
-    this.fallbackTempoTimer = null;
+    // 兜底方案: WebAudio 合成 Prelude 琶音
+    this.preludeChords = [];
+    this.preludeChordIndex = 0;
+    this.preludeNoteIndex = 0;
+    this.preludeDirection = 1;
+    this.preludeTempoTimer = null;
   }
 
   // ================= 初始化 =================
@@ -169,96 +168,114 @@ class AudioManager {
 
   /**
    * 兜底方案: WebAudio 实时合成 BGM
-   * - 3-4 个旋律段，每段 ~16 音符
-   * - 每 4 小节随机切换变奏
-   * - 260ms / 音符
+   * - 复刻《最终幻想》经典 Prelude 琶音序曲
+   * - 每 4 个音为一组上行琶音 (根音-三音-五音-高八度根音)
+   * - 纯正弦波, 空灵感
+   * - 和弦进行: C → G → Am → F → C → F → G → C
    */
   _startFallbackBgm() {
     const ctx = this.ensureContext();
     if (!ctx) return;
     this.prime();
 
-    // 4 个旋律变奏 (五声音阶 C-D-E-G-A, 每段 16 步, 包含休止符)
-    // 频率: C4=261.63  D4=293.66  E4=329.63  G4=392.00  A4=440.00
-    //       C5=523.25  D5=587.33  E5=659.25  G5=783.99  A5=880.00
-    // 风格: 鸟鸣般跳跃 + 八度回声 + 流水般休止
-    this.fallbackVariants = [
-      // 变奏 1: 林间晨曦 (C 大调上行, 鸟鸣感)
-      [392.00, 440.00, 523.25, null, 440.00, 392.00, null, 329.63,
-       392.00, 523.25, 587.33, null, 523.25, 440.00, 392.00, null],
-
-      // 变奏 2: 溪水流淌 (波浪起伏, 悠扬)
-      [329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63, null,
-       440.00, 523.25, 587.33, 523.25, 440.00, 392.00, null, 329.63],
-
-      // 变奏 3: 鸟语花香 (高音跳跃, 短促装饰)
-      [523.25, 587.33, 783.99, 659.25, 523.25, null, 587.33, 523.25,
-       392.00, 440.00, 523.25, 659.25, 783.99, null, 587.33, 440.00],
-
-      // 变奏 4: 草原微风 (低八度起, 开阔舒展)
-      [261.63, 329.63, 392.00, 329.63, 261.63, null, 293.66, 329.63,
-       392.00, 440.00, 523.25, null, 440.00, 392.00, 329.63, 261.63]
+    // F.F. Prelude 和弦琶音序列 (每个和弦 4 个上行音)
+    //                根音      三音      五音      高八度根音
+    this.preludeChords = [
+      [261.63, 329.63, 392.00, 523.25],  // C major:  C4-E4-G4-C5
+      [392.00, 493.88, 587.33, 783.99],  // G major:  G4-B4-D5-G5
+      [440.00, 523.25, 659.25, 880.00],  // A minor:  A4-C5-E5-A5
+      [349.23, 440.00, 523.25, 698.46],  // F major:  F4-A4-C5-F5
+      [261.63, 329.63, 392.00, 523.25],  // C major:  C4-E4-G4-C5
+      [349.23, 440.00, 523.25, 698.46],  // F major:  F4-A4-C5-F5
+      [392.00, 493.88, 587.33, 783.99],  // G major:  G4-B4-D5-G5
+      [523.25, 659.25, 783.99, 1046.50]  // C major:  C5-E5-G5-C6
     ];
-    this.fallbackVariantIndex = Math.floor(Math.random() * this.fallbackVariants.length);
-    this.fallbackNoteIndex = 0;
 
-    this._scheduleNextNote(ctx);
+    this.preludeChordIndex = 0;   // 当前和弦
+    this.preludeNoteIndex = 0;    // 当前和弦内音符序号 (0-3)
+    this.preludeDirection = 1;    // 1=上行, -1=下行 (第二遍下行)
+
+    this._schedulePreludeNote(ctx);
   }
 
-  _scheduleNextNote(ctx) {
+  _schedulePreludeNote(ctx) {
     if (!this.bgmEnabled) return;
-    const variant = this.fallbackVariants[this.fallbackVariantIndex];
-    const freq = variant[this.fallbackNoteIndex % variant.length];
-    this.fallbackNoteIndex++;
-    // 休止符不发声,但仍占一个时值 (让节奏更自然)
+
+    const chord = this.preludeChords[this.preludeChordIndex];
+    const freq = chord[this.preludeNoteIndex];
+
     if (freq !== null && freq !== undefined) {
-      this._playFallbackNote(ctx, freq);
+      this._playPreludeNote(ctx, freq);
     }
 
-    // 每 16 音符 (约 1 段) 切换到下一个变奏
-    if (this.fallbackNoteIndex % variant.length === 0) {
-      // 30% 概率切换，70% 保持原旋律
-      if (Math.random() < 0.3) {
-        let next = this.fallbackVariantIndex;
-        while (next === this.fallbackVariantIndex) {
-          next = Math.floor(Math.random() * this.fallbackVariants.length);
-        }
-        this.fallbackVariantIndex = next;
+    // 下一个音
+    this.preludeNoteIndex += this.preludeDirection;
+
+    // 当前和弦结束
+    if (this.preludeNoteIndex < 0 || this.preludeNoteIndex > 3) {
+      // 如果当前是上行结束，改为下行
+      if (this.preludeDirection === 1) {
+        this.preludeDirection = -1;
+        this.preludeNoteIndex = 2; // 从五音开始下行
+        this.preludeTempoTimer = setTimeout(() => this._schedulePreludeNote(ctx), 280);
+        return;
+      } else {
+        // 下行结束 → 切换到下一个和弦
+        this.preludeDirection = 1;
+        this.preludeChordIndex = (this.preludeChordIndex + 1) % this.preludeChords.length;
+        this.preludeNoteIndex = 0;
       }
     }
-    // 节奏: 360ms/音符 (比之前 260ms 更舒缓, 接近人类心跳的安静状态)
-    this.fallbackTempoTimer = setTimeout(() => this._scheduleNextNote(ctx), 360);
+
+    // 节拍: 280ms/音符 (舒缓的 Prelude 节奏)
+    this.preludeTempoTimer = setTimeout(() => this._schedulePreludeNote(ctx), 280);
   }
 
-  _playFallbackNote(ctx, freq) {
+  _playPreludeNote(ctx, freq) {
     try {
       const t0 = ctx.currentTime;
-      const dur = 0.32;
-      // 主旋律 - 三角波比 sine 更温暖, 像木管乐器
+      const dur = 0.45;
+
+      // 主音: 纯正弦波 (FF Prelude 标志性的空灵音色)
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'triangle';
+      osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, t0);
-      // ADSR 包络: 慢起音 (像拨弦乐器), 缓慢衰减
+      // 柔和的起音和衰减 (像竖琴拨弦后逐渐消逝)
       gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.exponentialRampToValueAtTime(0.08, t0 + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.18, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.10, t0 + 0.15);
       gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(t0);
       osc.stop(t0 + dur + 0.02);
-      // 八度和声 - 极低音量, 像远处的回声
+
+      // 八度和声: 低八度, 极轻, 增加厚实感
       const osc2 = ctx.createOscillator();
       const gain2 = ctx.createGain();
       osc2.type = 'sine';
       osc2.frequency.setValueAtTime(freq / 2, t0);
       gain2.gain.setValueAtTime(0.0001, t0);
-      gain2.gain.exponentialRampToValueAtTime(0.025, t0 + 0.06);
+      gain2.gain.exponentialRampToValueAtTime(0.04, t0 + 0.03);
       gain2.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       osc2.connect(gain2);
       gain2.connect(ctx.destination);
       osc2.start(t0);
       osc2.stop(t0 + dur + 0.02);
+
+      // 五度泛音: 高一个半八度, 极轻, 增加晶莹感
+      const osc3 = ctx.createOscillator();
+      const gain3 = ctx.createGain();
+      osc3.type = 'sine';
+      osc3.frequency.setValueAtTime(freq * 3, t0);
+      gain3.gain.setValueAtTime(0.0001, t0);
+      gain3.gain.exponentialRampToValueAtTime(0.015, t0 + 0.03);
+      gain3.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.6);
+      osc3.connect(gain3);
+      gain3.connect(ctx.destination);
+      osc3.start(t0);
+      osc3.stop(t0 + dur + 0.02);
     } catch (e) {}
   }
 
@@ -268,9 +285,9 @@ class AudioManager {
       try { this._bgmManager.stop(); } catch (e) {}
     }
     // 2) 停止兜底定时器
-    if (this.fallbackTempoTimer) {
-      clearTimeout(this.fallbackTempoTimer);
-      this.fallbackTempoTimer = null;
+    if (this.preludeTempoTimer) {
+      clearTimeout(this.preludeTempoTimer);
+      this.preludeTempoTimer = null;
     }
   }
 
@@ -278,9 +295,9 @@ class AudioManager {
     if (this._bgmManager) {
       try { this._bgmManager.pause(); } catch (e) {}
     }
-    if (this.fallbackTempoTimer) {
-      clearTimeout(this.fallbackTempoTimer);
-      this.fallbackTempoTimer = null;
+    if (this.preludeTempoTimer) {
+      clearTimeout(this.preludeTempoTimer);
+      this.preludeTempoTimer = null;
     }
   }
 
