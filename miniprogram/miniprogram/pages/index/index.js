@@ -1,20 +1,23 @@
 const app = getApp();
 
-const TOTAL_LEVELS = 20;
+const TOTAL_LEVELS = 12;
 
 const levelConfig = [
   { id: 1, name: '草原新手', icon: '🌱', animal: '🦁', colorClass: 'grass',
     badgeClass: 'badge-grass', progressClass: 'progress-grass',
-    iconBgColor: '#E8F5E0', desc: '1种目标动物 · 入门引导' },
+    iconBgColor: '#E8F5E0', desc: '入门引导·1-2种目标动物' },
   { id: 2, name: '丛林探索', icon: '🌿', animal: '🐅', colorClass: 'jungle',
     badgeClass: 'badge-jungle', progressClass: 'progress-jungle',
-    iconBgColor: '#D9EDDB', desc: '1-2种目标动物 · 策略初显' },
+    iconBgColor: '#D9EDDB', desc: '策略初显·2-5种目标动物' },
   { id: 3, name: '沼泽挑战', icon: '🍂', animal: '🦏', colorClass: 'swamp',
     badgeClass: 'badge-swamp', progressClass: 'progress-swamp',
-    iconBgColor: '#F5EDE0', desc: '2-3种目标动物 · 空格干扰' },
+    iconBgColor: '#F5EDE0', desc: '多动物组合·空格干扰' },
   { id: 4, name: '荒野大师', icon: '🔥', animal: '🐘', colorClass: 'wild',
     badgeClass: 'badge-wild', progressClass: 'progress-wild',
-    iconBgColor: '#F5E0E0', desc: '3种以上目标动物 · 极限挑战' }
+    iconBgColor: '#F5E0E0', desc: '高难组合·极限挑战' },
+  { id: 5, name: '巅峰对决', icon: '⚡', animal: '🦅', colorClass: 'peak',
+    badgeClass: 'badge-peak', progressClass: 'progress-peak',
+    iconBgColor: '#E8E0F5', desc: '终极难题·大师试炼' }
 ];
 
 Page({
@@ -47,7 +50,11 @@ Page({
       sfxOn: app.globalData.sfxOn !== false,
       bgmOn: app.globalData.bgmOn !== false
     });
-    this.loadProgress();
+    // 立即从内存数据构建关卡卡片，无需等待云加载
+    this.buildLevelCardsData();
+    this.setData({ isLoading: false });
+    // 后台静默同步云数据（确保多设备一致性）
+    this.syncProgressFromCloud();
     if (app.globalData.bgmOn !== false) {
       app.resumeBgm();
     }
@@ -72,6 +79,13 @@ Page({
     await app.loadProgress();
     this.buildLevelCardsData();
     this.setData({ isLoading: false });
+  },
+
+  // 后台静默同步云数据（不阻塞 UI）
+  async syncProgressFromCloud() {
+    if (!app.globalData.openid) return;
+    await app.loadProgress();
+    this.buildLevelCardsData();
   },
 
   buildLevelCardsData() {

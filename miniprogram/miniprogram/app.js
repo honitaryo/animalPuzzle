@@ -27,9 +27,10 @@ App({
         { id: 1, name: '草原新手', icon: '🌱', animal: '🦁', color: '#7EC850', page: 'pages/game/game' },
         { id: 2, name: '丛林探索', icon: '🌿', animal: '🐅', color: '#3A7D44', page: 'pages/game/game' },
         { id: 3, name: '沼泽挑战', icon: '🍂', animal: '🦏', color: '#C4823E', page: 'pages/game/game' },
-        { id: 4, name: '荒野大师', icon: '🔥', animal: '🐘', color: '#A13D3D', page: 'pages/game/game' }
+        { id: 4, name: '荒野大师', icon: '🔥', animal: '🐘', color: '#A13D3D', page: 'pages/game/game' },
+        { id: 5, name: '巅峰对决', icon: '⚡', animal: '🦅', color: '#7E4DC8', page: 'pages/game/game' }
       ],
-      TOTAL_LEVELS: 20
+      TOTAL_LEVELS: 12
     };
 
     // 初始化数据库集合（不阻塞登录）

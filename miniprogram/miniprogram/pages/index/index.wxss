@@ -377,6 +377,11 @@
   color: #A13D3D;
 }
 
+.badge-peak {
+  background: #E8E0F5;
+  color: #6A3DA1;
+}
+
 .badge-locked {
   background: #E8E8E8;
   color: #999;
@@ -417,6 +422,10 @@
 
 .progress-wild {
   background: linear-gradient(90deg, #A13D3D, #8B2F2F);
+}
+
+.progress-peak {
+  background: linear-gradient(90deg, #7E4DC8, #6A3DA1);
 }
 
 .progress-text {
@@ -486,8 +495,8 @@
 
 .level-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 20rpx;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24rpx;
   margin-bottom: 30rpx;
 }
 
