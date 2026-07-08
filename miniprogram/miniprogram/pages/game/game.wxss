@@ -733,6 +733,13 @@
   color: #999;
 }
 
+.hint-board {
+  font-size: 22rpx;
+  color: #C4823E;
+  font-weight: 600;
+  margin-top: 2rpx;
+}
+
 .hint-close {
   padding: 18rpx;
   background: #F5F5F5;

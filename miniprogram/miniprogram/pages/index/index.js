@@ -37,7 +37,10 @@ Page({
     bgmOn: app.globalData.bgmOn !== false,
     resetConfirmPhase: false,
     isLoading: true,
-    loadingText: '正在进入游戏...'
+    loadingText: '正在进入游戏...',
+    showCelebrateModal: false,
+    confettiParticles: [],
+    endlessUnlocked: app.globalData.endlessUnlocked || false
   },
 
   onLoad() {
@@ -48,18 +51,70 @@ Page({
     app.primeAudio();
     this.setData({
       sfxOn: app.globalData.sfxOn !== false,
-      bgmOn: app.globalData.bgmOn !== false
+      bgmOn: app.globalData.bgmOn !== false,
+      endlessUnlocked: app.globalData.endlessUnlocked || false
     });
     // 如果已经有进度数据（从游戏页返回），无需 loading，直接刷新
     if (app.globalData.userProgress && Object.keys(app.globalData.userProgress).length > 0) {
       this.buildLevelCardsData();
       this.setData({ isLoading: false });
+      this.checkAllClearedAndCelebrate();
     }
     // 后台静默同步云数据（确保多设备一致性，不阻塞 UI）
     this.syncProgressFromCloud();
     if (app.globalData.bgmOn !== false) {
       app.resumeBgm();
     }
+  },
+
+  checkAllClearedAndCelebrate() {
+    const justCleared = app.checkAndSetAllCleared();
+    if (justCleared) {
+      this.setData({ endlessUnlocked: true });
+      this.generateConfetti();
+      setTimeout(() => {
+        this.setData({ showCelebrateModal: true });
+      }, 300);
+    }
+  },
+
+  generateConfetti() {
+    const particles = [];
+    const colors = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#95E1D3', '#F38181', '#AA96DA', '#FCBAD3', '#A8D8EA'];
+    const emojis = ['🎉', '🎊', '✨', '🌟', '⭐', '🎈', '🎁', '🏆'];
+    for (let i = 0; i < 40; i++) {
+      particles.push({
+        id: i,
+        left: Math.random() * 100,
+        delay: Math.random() * 1.5,
+        duration: 2.5 + Math.random() * 2,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        emoji: emojis[Math.floor(Math.random() * emojis.length)],
+        size: 16 + Math.floor(Math.random() * 20),
+        rotate: Math.floor(Math.random() * 360)
+      });
+    }
+    this.setData({ confettiParticles: particles });
+  },
+
+  closeCelebrateModal() {
+    app.playSfxClick();
+    this.setData({ showCelebrateModal: false, confettiParticles: [] });
+  },
+
+  handleStartEndless() {
+    app.playSfxClick();
+    wx.navigateTo({
+      url: '/pages/game/game?difficulty=0'
+    });
+    this.setData({ showCelebrateModal: false, confettiParticles: [] });
+  },
+
+  handleEndlessEntry() {
+    app.playSfxClick();
+    wx.navigateTo({
+      url: '/pages/game/game?difficulty=0'
+    });
   },
 
   onPageTouchStart() {
@@ -80,7 +135,11 @@ Page({
     this.setData({ loadingText: '正在加载进度...' });
     await app.loadProgress();
     this.buildLevelCardsData();
-    this.setData({ isLoading: false });
+    this.setData({ 
+      isLoading: false,
+      endlessUnlocked: app.globalData.endlessUnlocked || false
+    });
+    this.checkAllClearedAndCelebrate();
   },
 
   // 后台静默同步云数据（不阻塞 UI）
@@ -88,6 +147,7 @@ Page({
     if (!app.globalData.openid) return;
     await app.loadProgress();
     this.buildLevelCardsData();
+    this.checkAllClearedAndCelebrate();
   },
 
   buildLevelCardsData() {
@@ -130,6 +190,29 @@ Page({
         statsText
       };
     });
+
+    if (app.globalData.endlessUnlocked) {
+      cards.push({
+        id: 0,
+        name: '无尽模式',
+        icon: '♾️',
+        animal: '🎲',
+        colorClass: 'endless',
+        badgeClass: 'badge-endless',
+        progressClass: 'progress-endless',
+        iconBgColor: '#FFF5E6',
+        desc: '随机关卡·挑战无限',
+        unlocked: true,
+        completed: 0,
+        currentLvl: 1,
+        progressPercent: 0,
+        badgeText: '无限挑战',
+        badgeClass: 'badge-endless',
+        progressText: '∞',
+        statsText: '系统随机出题，每关都不相同，挑战无极限！',
+        isEndless: true
+      });
+    }
     
     this.setData({ levelCardsData: cards });
   },
@@ -166,6 +249,10 @@ Page({
 
   handleLevelCardTap(e) {
     const levelId = parseInt(e.currentTarget.dataset.levelId);
+    if (levelId === 0) {
+      this.handleEndlessEntry();
+      return;
+    }
     if (this.isLevelUnlocked(levelId)) {
       app.playSfxClick();
       this.openLevelModal(levelId);
@@ -261,6 +348,13 @@ Page({
       setTimeout(() => {
         wx.navigateTo({
           url: `/pages/game/game?difficulty=${targetLevelId}&level=${targetLevelNum}`
+        });
+      }, 1000);
+    } else if (app.globalData.endlessUnlocked) {
+      this.showToast(' 进入无尽模式挑战！', '♾️');
+      setTimeout(() => {
+        wx.navigateTo({
+          url: '/pages/game/game?difficulty=0'
         });
       }, 1000);
     } else {

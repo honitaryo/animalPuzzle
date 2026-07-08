@@ -17,12 +17,16 @@ App({
     audioManager.setSfxEnabled(savedSfx !== false);
     audioManager.setBgmEnabled(savedBgm !== false);
 
+    const allCleared = wx.getStorageSync('allLevelsCleared') === true;
+
     this.globalData = {
       openid: null,
       userInfo: null,
       userProgress: {},
       sfxOn: savedSfx !== false,
       bgmOn: savedBgm !== false,
+      allLevelsCleared: allCleared,
+      endlessUnlocked: allCleared,
       difficultyLevels: [
         { id: 1, name: '草原新手', icon: '🌱', animal: '🦁', color: '#7EC850', page: 'pages/game/game' },
         { id: 2, name: '丛林探索', icon: '🌿', animal: '🐅', color: '#3A7D44', page: 'pages/game/game' },
@@ -123,6 +127,10 @@ App({
       });
       if (result.result && result.result.success) {
         this.globalData.userProgress = {};
+        this.globalData.allLevelsCleared = false;
+        this.globalData.endlessUnlocked = false;
+        wx.removeStorageSync('allLevelsCleared');
+        wx.removeStorageSync('endlessUsedHashes');
         await this.loadProgress();
       }
       return result.result || { success: false };
@@ -215,6 +223,26 @@ App({
 
   resumeBgm() {
     audioManager.resumeBgm();
+  },
+
+  isAllLevelsCleared() {
+    const totalDiffs = this.globalData.difficultyLevels.length;
+    for (let i = 1; i <= totalDiffs; i++) {
+      if (this.getCompletedCount(i) < this.globalData.TOTAL_LEVELS) {
+        return false;
+      }
+    }
+    return true;
+  },
+
+  checkAndSetAllCleared() {
+    if (this.isAllLevelsCleared() && !this.globalData.allLevelsCleared) {
+      this.globalData.allLevelsCleared = true;
+      this.globalData.endlessUnlocked = true;
+      wx.setStorageSync('allLevelsCleared', true);
+      return true;
+    }
+    return false;
   },
 
   globalData: {}

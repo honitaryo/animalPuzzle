@@ -769,3 +769,236 @@
 .toast-icon {
   font-size: 32rpx;
 }
+
+.confetti-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 9000;
+  overflow: hidden;
+}
+
+.confetti-particle {
+  position: absolute;
+  top: -60rpx;
+  animation-name: confetti-fall;
+  animation-timing-function: ease-in;
+  animation-iteration-count: 1;
+  animation-fill-mode: forwards;
+}
+
+@keyframes confetti-fall {
+  0% {
+    top: -60rpx;
+    opacity: 1;
+    transform: translateX(0) rotate(0deg);
+  }
+  100% {
+    top: 110vh;
+    opacity: 0;
+    transform: translateX(80rpx) rotate(720deg);
+  }
+}
+
+.celebrate-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9500;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.celebrate-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.celebrate-modal {
+  width: 620rpx;
+  background: #FFFDF8;
+  border-radius: 32rpx;
+  padding: 0 0 48rpx 0;
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.3);
+  position: relative;
+  transform: scale(0.8) translateY(40rpx);
+  opacity: 0;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: hidden;
+}
+
+.celebrate-overlay.active .celebrate-modal {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+.celebrate-bar {
+  height: 8rpx;
+  background: linear-gradient(90deg, #FF6B6B, #FFE66D, #4ECDC4, #AA96DA, #F38181);
+  background-size: 200% 100%;
+  animation: celebrate-bar-flow 3s linear infinite;
+}
+
+@keyframes celebrate-bar-flow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+.celebrate-trophy {
+  font-size: 140rpx;
+  text-align: center;
+  margin-top: 48rpx;
+  line-height: 1;
+  animation: trophy-bounce 1.2s ease-in-out infinite;
+}
+
+@keyframes trophy-bounce {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-16rpx) rotate(5deg); }
+}
+
+.celebrate-title {
+  font-size: 52rpx;
+  font-weight: 800;
+  text-align: center;
+  color: #6B4226;
+  margin-top: 24rpx;
+  letter-spacing: 6rpx;
+}
+
+.celebrate-subtitle {
+  font-size: 28rpx;
+  text-align: center;
+  color: #8B7355;
+  margin-top: 12rpx;
+}
+
+.celebrate-animals {
+  font-size: 48rpx;
+  text-align: center;
+  margin-top: 24rpx;
+  letter-spacing: 8rpx;
+}
+
+.celebrate-divider {
+  width: 520rpx;
+  height: 2rpx;
+  background: linear-gradient(90deg, transparent, #E0D0B8, transparent);
+  margin: 36rpx auto 0;
+}
+
+.celebrate-endless-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  text-align: center;
+  color: #C4823E;
+  margin-top: 32rpx;
+}
+
+.celebrate-endless-desc {
+  font-size: 26rpx;
+  text-align: center;
+  color: #A08060;
+  margin-top: 12rpx;
+  padding: 0 60rpx;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.celebrate-buttons {
+  display: flex;
+  gap: 24rpx;
+  padding: 0 48rpx;
+  margin-top: 40rpx;
+}
+
+.celebrate-btn {
+  flex: 1;
+  height: 88rpx;
+  border-radius: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.celebrate-btn.secondary {
+  background: #F5EDE0;
+  color: #8B7355;
+}
+
+.celebrate-btn.secondary:active {
+  background: #E8DCC8;
+  transform: scale(0.97);
+}
+
+.celebrate-btn.primary {
+  background: linear-gradient(135deg, #F0B93C 0%, #E89B2C 100%);
+  color: #fff;
+  box-shadow: 0 8rpx 24rpx rgba(240, 185, 60, 0.4);
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.celebrate-btn.primary:active {
+  transform: scale(0.97);
+  box-shadow: 0 4rpx 12rpx rgba(240, 185, 60, 0.3);
+}
+
+.celebrate-btn-arrow {
+  font-size: 24rpx;
+}
+
+.badge-endless {
+  background: linear-gradient(135deg, #FF6B6B 0%, #AA96DA 50%, #4ECDC4 100%);
+  color: #fff;
+  padding: 6rpx 20rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  animation: endless-badge-shine 3s linear infinite;
+  background-size: 200% 100%;
+}
+
+@keyframes endless-badge-shine {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+.progress-endless {
+  background: linear-gradient(90deg, #FF6B6B, #AA96DA, #4ECDC4);
+  background-size: 200% 100%;
+  animation: endless-progress-shine 3s linear infinite;
+}
+
+@keyframes endless-progress-shine {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+.level-card.endless {
+  border: 3rpx solid transparent;
+  background-image: linear-gradient(#FFFDF8, #FFFDF8), 
+                    linear-gradient(135deg, #FF6B6B, #FFE66D, #4ECDC4, #AA96DA);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  animation: endless-card-glow 3s ease-in-out infinite;
+}
+
+@keyframes endless-card-glow {
+  0%, 100% { box-shadow: 0 4rpx 16rpx rgba(255, 107, 107, 0.2); }
+  50% { box-shadow: 0 8rpx 32rpx rgba(170, 150, 218, 0.35); }
+}

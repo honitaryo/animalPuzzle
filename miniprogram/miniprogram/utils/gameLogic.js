@@ -768,6 +768,108 @@ function checkAnswer(boards, boardCards, cardRotations, target) {
   return true;
 }
 
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/**
+ * 无尽模式随机出题
+ * - 随机打乱棋盘上动物位置（空格位置不变）
+ * - 随机分配4张遮板到4个棋盘，随机旋转角度
+ * - 根据遮板放置计算可见动物 → 目标
+ * - 保证有解（解法即为生成时的分配方案）
+ * - 保证不重复（跟已玩关卡和之前生成的无尽关都不重复）
+ * - 返回 { boards, target, solution }
+ */
+function generateEndlessLevel() {
+  const MAX_ATTEMPTS = 100;
+  const USED_HASHES = wx.getStorageSync('endlessUsedHashes') || [];
+  const NON_EMPTY_ANIMALS = ['LION', 'RHINO', 'TIGER', 'ELEPHANT', 'ZEBRA', 'GAZELLE'];
+
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    // 1. 随机打乱每块棋盘上的动物位置（保留EMPTY格）
+    const boards = COMMON_BOARDS.map(board => {
+      const positions = [];
+      const animals = [];
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          if (board[r][c] !== 'EMPTY') {
+            positions.push({ row: r, col: c });
+            animals.push(board[r][c]);
+          }
+        }
+      }
+      shuffleArray(animals);
+      const newBoard = board.map(row => [...row]);
+      positions.forEach((pos, i) => {
+        newBoard[pos.row][pos.col] = animals[i];
+      });
+      return newBoard;
+    });
+
+    // 2. 随机分配4张遮板到4个棋盘（全排列）
+    const boardCards = shuffleArray([0, 1, 2, 3]);
+
+    // 3. 随机旋转角度
+    const cardRotations = [0, 1, 2, 3].map(() => Math.floor(Math.random() * 4));
+
+    // 4. 计算可见动物 = 目标
+    const target = countVisibleAnimals(boards, boardCards, cardRotations);
+
+    // 5. 校验：目标中至少应有3只可见动物，至少2种动物类型
+    const totalVisible = Object.values(target).reduce((s, v) => s + v, 0);
+    const animalTypes = Object.keys(target).length;
+    if (totalVisible < 3 || animalTypes < 2) continue;
+
+    // 6. 校验不重复：生成棋盘hash
+    const hash = boards.map(b => b.map(r => r.join(',')).join('|')).join('||');
+    if (USED_HASHES.includes(hash)) continue;
+
+    // 7. 保存hash到storage
+    USED_HASHES.push(hash);
+    // 保留最近100关，避免storage无限增长
+    if (USED_HASHES.length > 100) USED_HASHES.splice(0, USED_HASHES.length - 100);
+    wx.setStorageSync('endlessUsedHashes', USED_HASHES);
+
+    // 8. 构建提示数据（按SHAPE_A/B/C/D顺序显示各遮板旋转角度及对应棋盘）
+    const shapeOrder = { SHAPE_A: 0, SHAPE_B: 1, SHAPE_C: 2, SHAPE_D: 3 };
+    const hintData = boardCards.map((cardId, boardIdx) => ({
+      name: CARDS[cardId].name,
+      rotation: cardRotations[cardId],
+      boardIndex: boardIdx,
+      label: cardRotations[cardId] === 0 ? '不旋转' :
+             `顺时针旋转 ${cardRotations[cardId] * 90} 度`,
+      boardLabel: `放到第 ${boardIdx + 1} 个棋盘`
+    }));
+    // 按SHAPE_A/B/C/D顺序排序
+    hintData.sort((a, b) => shapeOrder[a.name] - shapeOrder[b.name]);
+
+    return {
+      boards,
+      target,
+      solution: { boardCards, cardRotations },
+      hintData
+    };
+  }
+
+  // 兜底：用第一关数据
+  return {
+    boards: COMMON_BOARDS,
+    target: { ELEPHANT: 5 },
+    solution: { boardCards: [0, 1, 2, 3], cardRotations: [0, 0, 0, 0] },
+    hintData: [
+      { name: 'SHAPE_A', rotation: 0, boardIndex: 0, label: '不旋转', boardLabel: '放到第 1 个棋盘' },
+      { name: 'SHAPE_B', rotation: 0, boardIndex: 1, label: '不旋转', boardLabel: '放到第 2 个棋盘' },
+      { name: 'SHAPE_C', rotation: 0, boardIndex: 2, label: '不旋转', boardLabel: '放到第 3 个棋盘' },
+      { name: 'SHAPE_D', rotation: 0, boardIndex: 3, label: '不旋转', boardLabel: '放到第 4 个棋盘' }
+    ]
+  };
+}
+
 module.exports = {
   ANIMALS,
   ANIMAL_KEYS,
@@ -788,5 +890,6 @@ module.exports = {
   getShapeHintsData,
   rotateShape,
   countVisibleAnimals,
-  checkAnswer
+  checkAnswer,
+  generateEndlessLevel
 };

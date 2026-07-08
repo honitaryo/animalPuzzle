@@ -7,7 +7,8 @@ const {
   getShapeHintsData,
   rotateShape,
   checkAnswer,
-  countVisibleAnimals
+  countVisibleAnimals,
+  generateEndlessLevel
 } = require('../../utils/gameLogic.js');
 
 Page({
@@ -67,6 +68,7 @@ Page({
     toastMsg: '',
     showNextBtn: false,
     showHomeBtn: false,
+    showAgainBtn: false,
     canSubmit: false,
     moves: 0,
     isDragging: false,
@@ -84,12 +86,37 @@ Page({
     touchStartTimeThreshold: 100,
     showCountdown: false,
     countdownLevel: 1,
-    countdownNumber: 3
+    countdownNumber: 3,
+    // 无尽模式
+    isEndless: false,
+    endlessBoards: [],
+    endlessTarget: {},
+    endlessSolution: null,
+    endlessHintData: []
   },
 
   onLoad(options) {
-    const difficulty = parseInt(options.difficulty) || 1;
+    const difficulty = options.difficulty !== undefined ? parseInt(options.difficulty) : 1;
     const level = parseInt(options.level) || 1;
+
+    if (difficulty === 0) {
+      // 无尽模式
+      const endlessData = generateEndlessLevel();
+      this.setData({
+        difficulty: 0,
+        isEndless: true,
+        endlessBoards: endlessData.boards,
+        endlessTarget: endlessData.target,
+        endlessSolution: endlessData.solution,
+        endlessHintData: endlessData.hintData,
+        slotCardsData: this.buildSlotCardsData()
+      });
+
+      wx.setNavigationBarTitle({ title: '无尽模式' });
+      this.loadEndlessLevel(endlessData);
+      this._shouldShowTutorial = false;
+      return;
+    }
 
     this.setData({
       difficulty,
@@ -231,8 +258,9 @@ Page({
     }));
   },
 
-  buildBoardsData(boardCards, cardRotations) {
-    return COMMON_BOARDS.map((board, boardIndex) => {
+  buildBoardsData(boardCards, cardRotations, boards) {
+    const sourceBoards = boards || COMMON_BOARDS;
+    return sourceBoards.map((board, boardIndex) => {
       const cardId = boardCards[boardIndex];
       const cells = [];
       let shapeCells = [];
@@ -302,6 +330,7 @@ Page({
         color: card ? card.color : '#ccc',
         rotation: rotationDeg,
         rotationText: item.label || '不旋转',
+        boardText: item.boardLabel || '',
         shapeCells: this.buildShapeCells(card ? card.shape : [])
       };
     });
@@ -352,8 +381,48 @@ Page({
     });
   },
 
+  loadEndlessLevel(endlessData) {
+    const targetAnimals = [];
+    for (const [key, value] of Object.entries(endlessData.target)) {
+      targetAnimals.push({
+        animal: key,
+        emoji: ANIMALS[key],
+        count: value,
+        matched: false
+      });
+    }
+
+    const slotCardsData = this.buildSlotCardsData();
+    const boardCards = [null, null, null, null];
+    const cardRotations = [0, 0, 0, 0];
+    const boardsData = this.buildBoardsData(boardCards, cardRotations, endlessData.boards);
+
+    this.setData({
+      currentLevel: 0,
+      targetAnimals,
+      boardCards,
+      cardRotations,
+      slotCardsData,
+      boardsData,
+      selectedCard: null,
+      selectedBoard: null,
+      showNextBtn: false,
+      showHomeBtn: false,
+      canSubmit: false,
+      moves: 0,
+      isDragging: false,
+      draggedCardId: null,
+      dragOrigin: null,
+      endlessBoards: endlessData.boards,
+      endlessTarget: endlessData.target,
+      endlessSolution: endlessData.solution,
+      endlessHintData: endlessData.hintData
+    });
+  },
+
   refreshBoardDisplay() {
-    const boardsData = this.buildBoardsData(this.data.boardCards, this.data.cardRotations);
+    const boards = this.data.isEndless ? this.data.endlessBoards : null;
+    const boardsData = this.buildBoardsData(this.data.boardCards, this.data.cardRotations, boards);
     this.setData({ boardsData });
   },
 
@@ -417,7 +486,8 @@ Page({
     const cardRotations = [...this.data.cardRotations];
     cardRotations[cardId] = (cardRotations[cardId] + 1) % 4;
     
-    const boardsData = this.buildBoardsData(this.data.boardCards, cardRotations);
+    const boards = this.data.isEndless ? this.data.endlessBoards : null;
+    const boardsData = this.buildBoardsData(this.data.boardCards, cardRotations, boards);
     const slotCardsData = this.data.slotCardsData.map(card => {
       if (card.id === cardId && card.inSlot) {
         return { ...card, shapeCells: this.buildShapeCells(rotateShape(CARDS[cardId].shape, cardRotations[cardId])) };
@@ -446,7 +516,8 @@ Page({
       cardRotations[cardId] = 0;
     }
 
-    const boardsData = this.buildBoardsData(boardCards, cardRotations);
+    const boards = this.data.isEndless ? this.data.endlessBoards : null;
+    const boardsData = this.buildBoardsData(boardCards, cardRotations, boards);
     const slotCardsData = this.data.slotCardsData.map(c => 
       c.id === cardId ? { ...c, inSlot: false } : c
     );
@@ -471,7 +542,8 @@ Page({
     const boardCards = [...this.data.boardCards];
     boardCards[boardIndex] = null;
 
-    const boardsData = this.buildBoardsData(boardCards, this.data.cardRotations);
+    const boards = this.data.isEndless ? this.data.endlessBoards : null;
+    const boardsData = this.buildBoardsData(boardCards, this.data.cardRotations, boards);
     const slotCardsData = this.data.slotCardsData.map(c => 
       c.id === cardId ? { ...c, inSlot: true } : c
     );
@@ -495,7 +567,8 @@ Page({
     boardCards[fromBoardIndex] = boardCards[toBoardIndex];
     boardCards[toBoardIndex] = tempCardId;
 
-    const boardsData = this.buildBoardsData(boardCards, this.data.cardRotations);
+    const boards = this.data.isEndless ? this.data.endlessBoards : null;
+    const boardsData = this.buildBoardsData(boardCards, this.data.cardRotations, boards);
     const canSubmit = !boardCards.includes(null);
 
     this.setData({
@@ -840,16 +913,13 @@ Page({
   },
 
   updateTargetMatch() {
-    const visibleAnimals = countVisibleAnimals(COMMON_BOARDS, this.data.boardCards, this.data.cardRotations);
-    const levelsData = getLevelsData(this.data.difficulty);
-    const levelData = levelsData[this.data.currentLevel];
+    const boards = this.data.isEndless ? this.data.endlessBoards : COMMON_BOARDS;
+    const visibleAnimals = countVisibleAnimals(boards, this.data.boardCards, this.data.cardRotations);
     
     const targetAnimals = this.data.targetAnimals.map(item => {
       const visibleCount = visibleAnimals[item.animal] || 0;
       return { ...item, matched: visibleCount === item.count };
     });
-    
-    const allMatched = targetAnimals.every(item => item.matched);
     
     this.setData({
       targetAnimals,
@@ -859,21 +929,37 @@ Page({
 
   handleReset() {
     app.playSfxClick();
-    this.loadLevel(this.data.currentLevel);
+    if (this.data.isEndless) {
+      this.loadEndlessLevel({
+        boards: this.data.endlessBoards,
+        target: this.data.endlessTarget,
+        solution: this.data.endlessSolution,
+        hintData: this.data.endlessHintData
+      });
+    } else {
+      this.loadLevel(this.data.currentLevel);
+    }
   },
 
   handleHint() {
     app.playSfxClick();
-    const hintsData = getShapeHintsData(this.data.difficulty);
-    const hintData = hintsData[this.data.currentLevel];
-    if (hintData && hintData.length > 0) {
+    if (this.data.isEndless) {
       this.setData({
-        hintShapes: this.buildHintShapes(hintData),
+        hintShapes: this.buildHintShapes(this.data.endlessHintData),
         showHintModal: true
       });
     } else {
-      app.playSfxError();
-      this.showToast('该关卡暂无提示', '💡');
+      const hintsData = getShapeHintsData(this.data.difficulty);
+      const hintData = hintsData[this.data.currentLevel];
+      if (hintData && hintData.length > 0) {
+        this.setData({
+          hintShapes: this.buildHintShapes(hintData),
+          showHintModal: true
+        });
+      } else {
+        app.playSfxError();
+        this.showToast('该关卡暂无提示', '💡');
+      }
     }
   },
 
@@ -885,36 +971,55 @@ Page({
       return;
     }
 
-    const levelsData = getLevelsData(this.data.difficulty);
-    const levelData = levelsData[this.data.currentLevel];
-    const isCorrect = checkAnswer(COMMON_BOARDS, this.data.boardCards, this.data.cardRotations, levelData.target);
-    const isLastLevel = this.data.currentLevel === levelsData.length - 1;
+    const boards = this.data.isEndless ? this.data.endlessBoards : COMMON_BOARDS;
+    const target = this.data.isEndless ? this.data.endlessTarget : getLevelsData(this.data.difficulty)[this.data.currentLevel].target;
+    const isCorrect = checkAnswer(boards, this.data.boardCards, this.data.cardRotations, target);
 
     if (isCorrect) {
       app.playSfxWin();
-      this.saveProgress();
-
-      if (isLastLevel) {
-        const diffs = app.globalData.difficultyLevels;
-        const cur = diffs.find(d => d.id === this.data.difficulty);
-        const next = diffs.find(d => d.id === this.data.difficulty + 1);
-        const curName = cur ? cur.name : '本难度';
-        if (next) {
-          const msg = `恭喜通关「${curName}」全部关卡！\n已解锁「${next.name}」，继续冒险吧！`;
-          this.showModal('🏆', `通关${curName}`, msg);
-        } else {
-          const msg = '恭喜你完成了所有难度所有关卡！\n你是真正的动物大师！🦁🦏🐯🐘🦓🦌';
-          this.showModal('🏆', '全部通关！', msg);
-        }
-        this.setData({ showHomeBtn: true, showNextBtn: false });
+      if (this.data.isEndless) {
+        this.showModal('🎉', '恭喜过关！', `用了 ${this.data.moves} 步完成无尽挑战！`);
+        this.setData({ showAgainBtn: true, showHomeBtn: true, showNextBtn: false });
       } else {
-        this.showModal('🎉', '恭喜过关！', `用了 ${this.data.moves} 步完成！`);
-        this.setData({ showNextBtn: true });
+        this.saveProgress();
+        const levelsData = getLevelsData(this.data.difficulty);
+        const isLastLevel = this.data.currentLevel === levelsData.length - 1;
+        if (isLastLevel) {
+          const diffs = app.globalData.difficultyLevels;
+          const cur = diffs.find(d => d.id === this.data.difficulty);
+          const next = diffs.find(d => d.id === this.data.difficulty + 1);
+          const curName = cur ? cur.name : '本难度';
+          if (next) {
+            const msg = `恭喜通关「${curName}」全部关卡！\n已解锁「${next.name}」，继续冒险吧！`;
+            this.showModal('🏆', `通关${curName}`, msg);
+          } else {
+            const msg = '恭喜你完成了所有难度所有关卡！\n你是真正的动物大师！🦁🦏🐯🐘🦓🦌';
+            this.showModal('🏆', '全部通关！', msg);
+          }
+          this.setData({ showHomeBtn: true, showNextBtn: false });
+        } else {
+          this.showModal('🎉', '恭喜过关！', `用了 ${this.data.moves} 步完成！`);
+          this.setData({ showNextBtn: true });
+        }
       }
     } else {
       app.playSfxError();
       this.showModal('😢', '不匹配', '可见的动物数量与目标不一致，请重试！');
     }
+  },
+
+  handleEndlessAgain() {
+    app.playSfxClick();
+    const endlessData = generateEndlessLevel();
+    this.setData({
+      endlessBoards: endlessData.boards,
+      endlessTarget: endlessData.target,
+      endlessSolution: endlessData.solution,
+      endlessHintData: endlessData.hintData,
+      showAgainBtn: false
+    });
+    this.loadEndlessLevel(endlessData);
+    this.closeModal();
   },
 
   handleNext() {
@@ -981,7 +1086,7 @@ Page({
 
   closeModal() {
     app.playSfxClick();
-    this.setData({ showModal: false, showHomeBtn: false });
+    this.setData({ showModal: false, showHomeBtn: false, showAgainBtn: false, showNextBtn: false });
   },
 
   handleGoHome() {
@@ -1011,7 +1116,16 @@ Page({
       this.frameId = null;
     }
     this.setData({ showTutorial: false, tutorialStep: 1, highlightRect: null });
-    this.loadLevel(this.data.currentLevel);
+    if (this.data.isEndless) {
+      this.loadEndlessLevel({
+        boards: this.data.endlessBoards,
+        target: this.data.endlessTarget,
+        solution: this.data.endlessSolution,
+        hintData: this.data.endlessHintData
+      });
+    } else {
+      this.loadLevel(this.data.currentLevel);
+    }
   },
 
   showTutorialManual() {

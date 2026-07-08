@@ -123,11 +123,18 @@
       <text class="modal-title">{{modalTitle}}</text>
       <text class="modal-message" wx:if="{{modalMessage}}">{{modalMessage}}</text>
       <view class="modal-buttons">
-        <view wx:if="{{showHomeBtn}}" class="modal-btn primary home-btn" bindtap="handleGoHome">确定</view>
+        <view wx:if="{{showHomeBtn && !showAgainBtn}}" class="modal-btn primary home-btn" bindtap="handleGoHome">确定</view>
+        <view wx:elif="{{showAgainBtn}}" class="modal-btn secondary" bindtap="handleGoHome">返回首页</view>
         <view wx:else class="modal-btn secondary" bindtap="closeModal">确定</view>
         <view wx:if="{{showNextBtn}}" class="modal-btn primary" bindtap="handleNext">
           <view class="modal-btn-inner">
             <text>下一关</text>
+            <view class="flat-icon-arrow-right"></view>
+          </view>
+        </view>
+        <view wx:if="{{showAgainBtn}}" class="modal-btn primary" bindtap="handleEndlessAgain">
+          <view class="modal-btn-inner">
+            <text>再来一局</text>
             <view class="flat-icon-arrow-right"></view>
           </view>
         </view>
@@ -153,6 +160,7 @@
           </view>
           <text class="hint-name">{{item.name}}</text>
           <text class="hint-rotation">{{item.rotationText}}</text>
+          <text class="hint-board" wx:if="{{item.boardText}}">{{item.boardText}}</text>
         </view>
       </view>
       <view class="hint-close" bindtap="closeHintModal">关闭</view>

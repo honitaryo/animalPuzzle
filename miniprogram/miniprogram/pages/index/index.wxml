@@ -130,4 +130,35 @@
     <text class="toast-icon">{{toastIcon}}</text>
     <text class="toast-msg">{{toastMsg}}</text>
   </view>
+
+  <view class="confetti-container" wx:if="{{confettiParticles.length > 0}}">
+    <view 
+      wx:for="{{confettiParticles}}" 
+      wx:key="id"
+      class="confetti-particle"
+      style="left: {{item.left}}%; animation-delay: {{item.delay}}s; animation-duration: {{item.duration}}s; font-size: {{item.size}}rpx; transform: rotate({{item.rotate}}deg);"
+    >{{item.emoji}}</view>
+  </view>
+
+  <view class="celebrate-overlay {{showCelebrateModal ? 'active' : ''}}" catchtap="stopPropagation">
+    <view class="celebrate-modal">
+      <view class="celebrate-bar"></view>
+      <view class="celebrate-trophy">🏆</view>
+      <view class="celebrate-title">全部通关！</view>
+      <view class="celebrate-subtitle">恭喜你成为真正的动物大师！</view>
+      <view class="celebrate-animals">🦁🦏🐯🐘🦓🦌</view>
+      <view class="celebrate-divider"></view>
+      <view class="celebrate-endless-title">♾️ 无尽模式已解锁</view>
+      <view class="celebrate-endless-desc">
+        系统随机关卡·每关不重复\n挑战你的极限智慧！
+      </view>
+      <view class="celebrate-buttons">
+        <view class="celebrate-btn secondary" bindtap="closeCelebrateModal">稍后再说</view>
+        <view class="celebrate-btn primary" bindtap="handleStartEndless">
+          <text>开启无尽模式</text>
+          <text class="celebrate-btn-arrow">▶</text>
+        </view>
+      </view>
+    </view>
+  </view>
 </view>
