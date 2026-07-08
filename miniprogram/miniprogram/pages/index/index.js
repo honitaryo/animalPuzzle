@@ -50,10 +50,12 @@ Page({
       sfxOn: app.globalData.sfxOn !== false,
       bgmOn: app.globalData.bgmOn !== false
     });
-    // 立即从内存数据构建关卡卡片，无需等待云加载
-    this.buildLevelCardsData();
-    this.setData({ isLoading: false });
-    // 后台静默同步云数据（确保多设备一致性）
+    // 如果已经有进度数据（从游戏页返回），无需 loading，直接刷新
+    if (app.globalData.userProgress && Object.keys(app.globalData.userProgress).length > 0) {
+      this.buildLevelCardsData();
+      this.setData({ isLoading: false });
+    }
+    // 后台静默同步云数据（确保多设备一致性，不阻塞 UI）
     this.syncProgressFromCloud();
     if (app.globalData.bgmOn !== false) {
       app.resumeBgm();
@@ -262,7 +264,7 @@ Page({
         });
       }, 1000);
     } else {
-      this.showToast('🎉 太厉害了！所有关卡已全部通关！', '🎉');
+      this.showToast(' 太厉害了！所有关卡已全部通关！', '🎉');
     }
   },
 

@@ -357,7 +357,7 @@
             // 实际项目中跳转到游戏界面
         } else {
             // 全部通关
-            showToast('🎉 太厉害了！所有关卡已全部通关！', '🎉');
+            showToast(' 太厉害了！所有关卡已全部通关！', '🎉');
             // 可以进入第一个等级重玩
             const firstLv = levelConfig[0];
             showToast(`💡 可以重玩「${firstLv.name}」挑战完美通关`, '💡');

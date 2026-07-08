@@ -1,8 +1,13 @@
 <view class="home-container" bindtouchstart="onPageTouchStart" capture-bindtouchstart="onPageTouchStart">
-  <!-- 加载中遮罩 -->
+  <!-- 加载中遮罩 - 全屏启动闪屏 -->
   <view class="loading-mask" wx:if="{{isLoading}}">
     <view class="loading-content">
-      <view class="loading-spinner"></view>
+      <image class="loading-logo" src="/images/newLogo.png" mode="aspectFit"></image>
+      <text class="loading-title">动物谜阵</text>
+      <view class="loading-divider"></view>
+      <view class="loading-spinner-wrap">
+        <view class="loading-spinner"></view>
+      </view>
       <text class="loading-text">{{loadingText}}</text>
     </view>
   </view>
