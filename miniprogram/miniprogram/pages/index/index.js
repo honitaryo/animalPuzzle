@@ -1,6 +1,14 @@
 const app = getApp();
+const { getLevelsData } = require('../../utils/gameLogic.js');
 
-const TOTAL_LEVELS = 12;
+function getTotalLevels(levelId) {
+  if (levelId === 0) return Infinity;
+  try {
+    return getLevelsData(levelId).length;
+  } catch (e) {
+    return 12;
+  }
+}
 
 const levelConfig = [
   { id: 1, name: '草原新手', icon: '🌱', animal: '🦁', colorClass: 'grass',
@@ -22,7 +30,6 @@ const levelConfig = [
 
 Page({
   data: {
-    TOTAL_LEVELS: TOTAL_LEVELS,
     levelCardsData: [],
     showLevelModal: false,
     showSettings: false,
@@ -54,14 +61,16 @@ Page({
       bgmOn: app.globalData.bgmOn !== false,
       endlessUnlocked: app.globalData.endlessUnlocked || false
     });
-    // 如果已经有进度数据（从游戏页返回），无需 loading，直接刷新
-    if (app.globalData.userProgress && Object.keys(app.globalData.userProgress).length > 0) {
-      this.buildLevelCardsData();
-      this.setData({ isLoading: false });
-      this.checkAllClearedAndCelebrate();
+    // 只有首次加载完成后，onShow 才更新卡片数据和检查通关
+    // 首次启动时必须等 onLoad 里的 loadProgress() 真正跑完才关 loading
+    if (this._firstLoadCompleted) {
+      if (app.globalData.userProgress && Object.keys(app.globalData.userProgress).length > 0) {
+        this.buildLevelCardsData();
+        this.checkAllClearedAndCelebrate();
+      }
     }
-    // 后台静默同步云数据（确保多设备一致性，不阻塞 UI）
     this.syncProgressFromCloud();
+    if (typeof app.flushPendingProgress === 'function') app.flushPendingProgress();
     if (app.globalData.bgmOn !== false) {
       app.resumeBgm();
     }
@@ -127,6 +136,8 @@ Page({
   },
 
   async loadProgress() {
+    const loadStart = Date.now();
+    const MIN_LOADING_MS = 600;
     // 如果 openid 还没拿到（比如 app.onLaunch 还在登录中），先等待登录完成
     if (!app.globalData.openid) {
       this.setData({ loadingText: '正在登录中...' });
@@ -135,6 +146,12 @@ Page({
     this.setData({ loadingText: '正在加载进度...' });
     await app.loadProgress();
     this.buildLevelCardsData();
+    // 保证 loading 最少展示 600ms，避免一闪而过
+    const elapsed = Date.now() - loadStart;
+    if (elapsed < MIN_LOADING_MS) {
+      await new Promise(r => setTimeout(r, MIN_LOADING_MS - elapsed));
+    }
+    this._firstLoadCompleted = true;
     this.setData({ 
       isLoading: false,
       endlessUnlocked: app.globalData.endlessUnlocked || false
@@ -156,7 +173,8 @@ Page({
       const completed = this.getCompletedCount(lv.id);
       const currentLvl = this.getCurrentLevel(lv.id);
       const unlockedCount = this.getUnlockedCount(lv.id);
-      const progressPercent = unlocked ? Math.round((completed / TOTAL_LEVELS) * 100) : 0;
+      const totalLvs = getTotalLevels(lv.id);
+      const progressPercent = unlocked ? Math.round((completed / totalLvs) * 100) : 0;
       const prevLv = levelConfig.find(l => l.id === lv.id - 1);
       
       let badgeText = '';
@@ -165,17 +183,18 @@ Page({
       let statsText = '';
       
       if (unlocked) {
-        badgeText = completed >= TOTAL_LEVELS ? '已通关' : '进行中';
-        badgeClass = completed >= TOTAL_LEVELS ? 'badge-completed' : 'badge-progressing';
-        progressText = `${completed}/${TOTAL_LEVELS}`;
-        statsText = completed >= TOTAL_LEVELS 
+        badgeText = completed >= totalLvs ? '已通关' : '进行中';
+        badgeClass = completed >= totalLvs ? 'badge-completed' : 'badge-progressing';
+        progressText = `${completed}/${totalLvs}`;
+        statsText = completed >= totalLvs 
           ? '🎉 全部通关！' 
           : `已解锁 ${unlockedCount} 关 · 已通关 ${completed} 关 · 当前第 ${currentLvl} 关`;
       } else {
         badgeText = '未解锁';
         badgeClass = 'badge-locked';
         progressText = '--';
-        statsText = prevLv ? `通关「${prevLv.name}」全部${TOTAL_LEVELS}关后解锁` : '';
+        const prevTotalLvs = prevLv ? getTotalLevels(prevLv.id) : 0;
+        statsText = prevLv ? `通关「${prevLv.name}」全部${prevTotalLvs}关后解锁` : '';
       }
       
       return {
@@ -205,11 +224,11 @@ Page({
         unlocked: true,
         completed: 0,
         currentLvl: 1,
-        progressPercent: 0,
+        progressPercent: 100,
         badgeText: '无限挑战',
         badgeClass: 'badge-endless',
         progressText: '∞',
-        statsText: '系统随机出题，每关都不相同，挑战无极限！',
+        statsText: '挑战无极限！',
         isEndless: true
       });
     }
@@ -220,7 +239,8 @@ Page({
   isLevelUnlocked(levelId) {
     if (levelId === 1) return true;
     const prevCompleted = this.getCompletedCount(levelId - 1);
-    return prevCompleted >= TOTAL_LEVELS;
+    const prevTotalLvs = getTotalLevels(levelId - 1);
+    return prevCompleted >= prevTotalLvs;
   },
 
   getCompletedCount(levelId) {
@@ -231,13 +251,15 @@ Page({
   getUnlockedCount(levelId) {
     if (!this.isLevelUnlocked(levelId)) return 0;
     const completed = this.getCompletedCount(levelId);
-    return Math.min(completed + 1, TOTAL_LEVELS);
+    const totalLvs = getTotalLevels(levelId);
+    return Math.min(completed + 1, totalLvs);
   },
 
   getCurrentLevel(levelId) {
     if (!this.isLevelUnlocked(levelId)) return null;
     const completed = this.getCompletedCount(levelId);
-    return Math.min(completed + 1, TOTAL_LEVELS);
+    const totalLvs = getTotalLevels(levelId);
+    return Math.min(completed + 1, totalLvs);
   },
 
   showToast(message, icon = '💡') {
@@ -259,7 +281,8 @@ Page({
     } else {
       app.playSfxError();
       const prevLv = levelConfig.find(l => l.id === levelId - 1);
-      const lockMsg = prevLv ? `需通关「${prevLv.name}」全部${TOTAL_LEVELS}关后解锁` : '未解锁';
+      const prevTotalLvs = prevLv ? getTotalLevels(prevLv.id) : 0;
+      const lockMsg = prevLv ? `需通关「${prevLv.name}」全部${prevTotalLvs}关后解锁` : '未解锁';
       this.showToast(lockMsg, '🔒');
     }
   },
@@ -268,9 +291,10 @@ Page({
     const lv = levelConfig.find(l => l.id === levelId);
     const completed = this.getCompletedCount(levelId);
     const currentLvl = this.getCurrentLevel(levelId);
+    const totalLvs = getTotalLevels(levelId);
     
     const cells = [];
-    for (let i = 1; i <= TOTAL_LEVELS; i++) {
+    for (let i = 1; i <= totalLvs; i++) {
       let cellClass = '';
       let cellContent = i;
       let cellState = '';
@@ -334,7 +358,8 @@ Page({
     for (const lv of levelConfig) {
       if (this.isLevelUnlocked(lv.id)) {
         const current = this.getCurrentLevel(lv.id);
-        if (current && this.getCompletedCount(lv.id) < TOTAL_LEVELS) {
+        const totalLvs = getTotalLevels(lv.id);
+        if (current && this.getCompletedCount(lv.id) < totalLvs) {
           targetLevelId = lv.id;
           targetLevelNum = current;
           break;

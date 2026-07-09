@@ -599,7 +599,7 @@ const LEVELS_DATA_DIFF4 = [
   { level: 12, target: {"GAZELLE":2,"ELEPHANT":3,"RHINO":1,"ZEBRA":1,"LION":1}, hint: '保留2只羚羊、3只大象、1只犀牛、1只斑马和1只狮子' }
 ];
 
-// 难度5：新难度（12关）
+// 难度5：巅峰对决（24关）
 const LEVELS_DATA_DIFF5 = [
   { level: 1, target: {"LION":1,"RHINO":1,"GAZELLE":2,"ZEBRA":2,"ELEPHANT":1}, hint: '保留1只狮子、1只犀牛、2只羚羊、2只斑马和1只大象' },
   { level: 2, target: {"ELEPHANT":2,"ZEBRA":2,"LION":2}, hint: '保留2只大象、2只斑马和2只狮子' },
@@ -612,7 +612,19 @@ const LEVELS_DATA_DIFF5 = [
   { level: 9, target: {"ELEPHANT":3,"LION":3}, hint: '保留3只大象和3只狮子' },
   { level: 10, target: {"RHINO":1,"ELEPHANT":3,"LION":3}, hint: '保留1只犀牛、3只大象和3只狮子' },
   { level: 11, target: {"GAZELLE":1,"LION":2,"ELEPHANT":3}, hint: '保留1只羚羊、2只狮子和3只大象' },
-  { level: 12, target: {"GAZELLE":2,"LION":2,"ELEPHANT":3}, hint: '保留2只羚羊、2只狮子和3只大象' }
+  { level: 12, target: {"GAZELLE":2,"LION":2,"ELEPHANT":3}, hint: '保留2只羚羊、2只狮子和3只大象' },
+  { level: 13, target: {"GAZELLE":1,"RHINO":1,"ZEBRA":4,"ELEPHANT":1}, hint: '保留1只羚羊、1只犀牛、4只斑马和1只大象' },
+  { level: 14, target: {"LION":1,"ELEPHANT":2,"ZEBRA":4}, hint: '保留1只狮子、2只大象和4只斑马' },
+  { level: 15, target: {"ZEBRA":1,"RHINO":4,"ELEPHANT":1}, hint: '保留1只斑马、4只犀牛和1只大象' },
+  { level: 16, target: {"LION":2,"RHINO":4}, hint: '保留2只狮子和4只犀牛' },
+  { level: 17, target: {"ZEBRA":1,"ELEPHANT":2,"RHINO":4}, hint: '保留1只斑马、2只大象和4只犀牛' },
+  { level: 18, target: {"LION":1,"ELEPHANT":4,"GAZELLE":1}, hint: '保留1只狮子、4只大象和1只羚羊' },
+  { level: 19, target: {"RHINO":1,"LION":2,"ELEPHANT":4}, hint: '保留1只犀牛、2只狮子和4只大象' },
+  { level: 20, target: {"ELEPHANT":1,"ZEBRA":5}, hint: '保留1只大象和5只斑马' },
+  { level: 21, target: {"RHINO":5}, hint: '保留5只犀牛' },
+  { level: 22, target: {"ZEBRA":1,"GAZELLE":5,"ELEPHANT":1}, hint: '保留1只斑马、5只羚羊和1只大象' },
+  { level: 23, target: {"LION":1,"RHINO":2,"ELEPHANT":1,"ZEBRA":2,"GAZELLE":1}, hint: '保留1只狮子、2只犀牛、1只大象、2只斑马和1只羚羊' },
+  { level: 24, target: {"ZEBRA":2,"RHINO":1,"GAZELLE":1,"LION":1}, hint: '保留2只斑马、1只犀牛、1只羚羊和1只狮子' }
 ];
 
 // 难度1提示（草原新手）
@@ -679,7 +691,7 @@ const SHAPE_HINTS_DIFF4 = {
   11: [{ name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' }, { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度' }, { name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度' }, { name: 'SHAPE_D', rotation: 0, label: '不旋转' }]
 };
 
-// 难度5提示（新增）
+// 难度5提示（巅峰对决）
 const SHAPE_HINTS_DIFF5 = {
   0: [{ name: 'SHAPE_A', rotation: 0, label: '不旋转' }, { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度' }, { name: 'SHAPE_C', rotation: 2, label: '顺时针旋转 180 度' }, { name: 'SHAPE_D', rotation: 0, label: '不旋转' }],
   1: [{ name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' }, { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度' }, { name: 'SHAPE_C', rotation: 2, label: '顺时针旋转 180 度' }, { name: 'SHAPE_D', rotation: 0, label: '不旋转' }],
@@ -692,7 +704,19 @@ const SHAPE_HINTS_DIFF5 = {
   8: [{ name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' }, { name: 'SHAPE_B', rotation: 0, label: '不旋转' }, { name: 'SHAPE_C', rotation: 3, label: '顺时针旋转 270 度' }, { name: 'SHAPE_D', rotation: 0, label: '不旋转' }],
   9: [{ name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' }, { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度' }, { name: 'SHAPE_C', rotation: 3, label: '顺时针旋转 270 度' }, { name: 'SHAPE_D', rotation: 0, label: '不旋转' }],
   10: [{ name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' }, { name: 'SHAPE_B', rotation: 1, label: '顺时针旋转 90 度' }, { name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度' }, { name: 'SHAPE_D', rotation: 0, label: '不旋转' }],
-  11: [{ name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' }, { name: 'SHAPE_B', rotation: 1, label: '顺时针旋转 90 度' }, { name: 'SHAPE_C', rotation: 0, label: '不旋转' }, { name: 'SHAPE_D', rotation: 0, label: '不旋转' }]
+  11: [{ name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度' }, { name: 'SHAPE_B', rotation: 1, label: '顺时针旋转 90 度' }, { name: 'SHAPE_C', rotation: 0, label: '不旋转' }, { name: 'SHAPE_D', rotation: 0, label: '不旋转' }],
+  12: [{ name: 'SHAPE_D', rotation: 0, label: '不旋转', boardLabel: '放到第 1 个棋盘' }, { name: 'SHAPE_C', rotation: 0, label: '不旋转', boardLabel: '放到第 2 个棋盘' }, { name: 'SHAPE_B', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 3 个棋盘' }, { name: 'SHAPE_A', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 4 个棋盘' }],
+  13: [{ name: 'SHAPE_D', rotation: 0, label: '不旋转', boardLabel: '放到第 1 个棋盘' }, { name: 'SHAPE_C', rotation: 0, label: '不旋转', boardLabel: '放到第 2 个棋盘' }, { name: 'SHAPE_B', rotation: 0, label: '不旋转', boardLabel: '放到第 3 个棋盘' }, { name: 'SHAPE_A', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 4 个棋盘' }],
+  14: [{ name: 'SHAPE_B', rotation: 0, label: '不旋转', boardLabel: '放到第 1 个棋盘' }, { name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 2 个棋盘' }, { name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度', boardLabel: '放到第 3 个棋盘' }, { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 4 个棋盘' }],
+  15: [{ name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度', boardLabel: '放到第 1 个棋盘' }, { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 2 个棋盘' }, { name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度', boardLabel: '放到第 3 个棋盘' }, { name: 'SHAPE_C', rotation: 2, label: '顺时针旋转 180 度', boardLabel: '放到第 4 个棋盘' }],
+  16: [{ name: 'SHAPE_B', rotation: 0, label: '不旋转', boardLabel: '放到第 1 个棋盘' }, { name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 2 个棋盘' }, { name: 'SHAPE_A', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 3 个棋盘' }, { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 4 个棋盘' }],
+  17: [{ name: 'SHAPE_A', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 1 个棋盘' }, { name: 'SHAPE_B', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 2 个棋盘' }, { name: 'SHAPE_C', rotation: 3, label: '顺时针旋转 270 度', boardLabel: '放到第 3 个棋盘' }, { name: 'SHAPE_D', rotation: 0, label: '不旋转', boardLabel: '放到第 4 个棋盘' }],
+  18: [{ name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度', boardLabel: '放到第 1 个棋盘' }, { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度', boardLabel: '放到第 2 个棋盘' }, { name: 'SHAPE_C', rotation: 3, label: '顺时针旋转 270 度', boardLabel: '放到第 3 个棋盘' }, { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 4 个棋盘' }],
+  19: [{ name: 'SHAPE_D', rotation: 0, label: '不旋转', boardLabel: '放到第 1 个棋盘' }, { name: 'SHAPE_C', rotation: 0, label: '不旋转', boardLabel: '放到第 2 个棋盘' }, { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度', boardLabel: '放到第 3 个棋盘' }, { name: 'SHAPE_A', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 4 个棋盘' }],
+  20: [{ name: 'SHAPE_B', rotation: 0, label: '不旋转', boardLabel: '放到第 1 个棋盘' }, { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 2 个棋盘' }, { name: 'SHAPE_A', rotation: 3, label: '顺时针旋转 270 度', boardLabel: '放到第 3 个棋盘' }, { name: 'SHAPE_C', rotation: 2, label: '顺时针旋转 180 度', boardLabel: '放到第 4 个棋盘' }],
+  21: [{ name: 'SHAPE_C', rotation: 0, label: '不旋转', boardLabel: '放到第 1 个棋盘' }, { name: 'SHAPE_A', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 2 个棋盘' }, { name: 'SHAPE_D', rotation: 0, label: '不旋转', boardLabel: '放到第 3 个棋盘' }, { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度', boardLabel: '放到第 4 个棋盘' }],
+  22: [{ name: 'SHAPE_A', rotation: 0, label: '不旋转', boardLabel: '放到第 1 个棋盘' }, { name: 'SHAPE_C', rotation: 2, label: '顺时针旋转 180 度', boardLabel: '放到第 2 个棋盘' }, { name: 'SHAPE_B', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 3 个棋盘' }, { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 4 个棋盘' }],
+  23: [{ name: 'SHAPE_C', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 1 个棋盘' }, { name: 'SHAPE_D', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 2 个棋盘' }, { name: 'SHAPE_B', rotation: 2, label: '顺时针旋转 180 度', boardLabel: '放到第 3 个棋盘' }, { name: 'SHAPE_A', rotation: 1, label: '顺时针旋转 90 度', boardLabel: '放到第 4 个棋盘' }]
 };
 
 // 按难度获取关卡数据 (1-5)

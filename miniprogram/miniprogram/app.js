@@ -1,4 +1,66 @@
 const audioManager = require('./utils/audioManager.js');
+const { getLevelsData } = require('./utils/gameLogic.js');
+
+const PROGRESS_SNAPSHOT_KEY = 'progress_snapshot_v1';
+const PENDING_PROGRESS_QUEUE_KEY = 'pending_progress_queue_v1';
+
+function getTotalLevels(levelId) {
+  if (!levelId || levelId === 0) return Infinity;
+  try {
+    return getLevelsData(levelId).length;
+  } catch (e) {
+    return 12;
+  }
+}
+
+function _progressItemKey(d, l, c) {
+  return `${d}_${l}_${c ? 1 : 0}`;
+}
+
+function _readStorageSafe(key, defaultVal) {
+  try {
+    const v = wx.getStorageSync(key);
+    if (v === '' || v === undefined || v === null) return defaultVal;
+    return v;
+  } catch (e) {
+    console.warn('[storage] read fail', key, e);
+    return defaultVal;
+  }
+}
+
+function _writeStorageSafe(key, val) {
+  try {
+    wx.setStorageSync(key, val);
+  } catch (e) {
+    console.warn('[storage] write fail', key, e);
+  }
+}
+
+function _removeStorageSafe(key) {
+  try {
+    wx.removeStorageSync(key);
+  } catch (e) {
+    console.warn('[storage] remove fail', key, e);
+  }
+}
+
+function _mergeProgressObjects(progresses) {
+  const merged = {};
+  const allDiffs = new Set();
+  progresses.forEach(p => {
+    if (!p || typeof p !== 'object') return;
+    Object.keys(p).forEach(k => allDiffs.add(Number(k)));
+  });
+  allDiffs.forEach(diff => {
+    const set = new Set();
+    progresses.forEach(p => {
+      const arr = Array.isArray(p[diff]) ? p[diff] : [];
+      arr.forEach(v => set.add(Number(v)));
+    });
+    merged[diff] = Array.from(set).sort((a, b) => a - b);
+  });
+  return merged;
+}
 
 App({
   onLaunch() {
@@ -34,8 +96,10 @@ App({
         { id: 4, name: '荒野大师', icon: '🔥', animal: '🐘', color: '#A13D3D', page: 'pages/game/game' },
         { id: 5, name: '巅峰对决', icon: '⚡', animal: '🦅', color: '#7E4DC8', page: 'pages/game/game' }
       ],
-      TOTAL_LEVELS: 12
+      _flushingProgress: false
     };
+
+    this.globalData.userProgress = this._buildLocalCompositeProgress();
 
     // 初始化数据库集合（不阻塞登录）
     this.initCollections().catch(err => {
@@ -43,6 +107,103 @@ App({
     });
 
     this.login();
+  },
+
+  _buildLocalCompositeProgress() {
+    try {
+      const snapshot = _readStorageSafe(PROGRESS_SNAPSHOT_KEY, null) || {};
+      const pending = _readStorageSafe(PENDING_PROGRESS_QUEUE_KEY, []) || [];
+      const fromPending = {};
+      pending.forEach(item => {
+        if (!item || !item.completed) return;
+        const d = Number(item.difficulty);
+        const l = Number(item.levelIndex);
+        if (!d || !l) return;
+        if (!fromPending[d]) fromPending[d] = [];
+        fromPending[d].push(l);
+      });
+      return _mergeProgressObjects([snapshot, fromPending]);
+    } catch (e) {
+      console.warn('[progress] build local composite fail:', e);
+      return {};
+    }
+  },
+
+  _persistProgressSnapshot() {
+    _writeStorageSafe(PROGRESS_SNAPSHOT_KEY, this.globalData.userProgress || {});
+  },
+
+  _enqueuePendingProgress(difficulty, levelIndex, completed) {
+    const list = _readStorageSafe(PENDING_PROGRESS_QUEUE_KEY, []) || [];
+    const seen = new Set(list.map(it => _progressItemKey(it.difficulty, it.levelIndex, it.completed)));
+    const k = _progressItemKey(difficulty, levelIndex, completed);
+    if (!seen.has(k)) {
+      list.push({
+        difficulty: Number(difficulty),
+        levelIndex: Number(levelIndex),
+        completed: !!completed,
+        ts: Date.now()
+      });
+    }
+    _writeStorageSafe(PENDING_PROGRESS_QUEUE_KEY, list);
+  },
+
+  async flushPendingProgress(depth = 0) {
+    if (!this.globalData.openid) return;
+    if (this.globalData._flushingProgress) return;
+    this.globalData._flushingProgress = true;
+    try {
+      let list = _readStorageSafe(PENDING_PROGRESS_QUEUE_KEY, []) || [];
+      if (list.length === 0) return;
+      const successKeys = new Set();
+      const remainingThisRound = [];
+      for (const item of list) {
+        try {
+          const res = await wx.cloud.callFunction({
+            name: 'saveProgress',
+            data: {
+              openid: this.globalData.openid,
+              difficulty: item.difficulty,
+              levelIndex: item.levelIndex,
+              completed: item.completed
+            }
+          });
+          if (res && res.result && res.result.success) {
+            successKeys.add(_progressItemKey(item.difficulty, item.levelIndex, item.completed));
+          } else {
+            remainingThisRound.push(item);
+          }
+        } catch (e) {
+          remainingThisRound.push(item);
+        }
+      }
+      // 关键：不能直接写 remainingThisRound 覆盖 Storage！必须和当前 Storage 最新的 pending 合并，
+      // 移除只是本轮成功的那些 key，保留中途新入队的条目（否则跨难度中途新增的巅峰数据会被覆盖清空！）
+      const latestList = _readStorageSafe(PENDING_PROGRESS_QUEUE_KEY, []) || [];
+      const finalPending = latestList.filter(it => !successKeys.has(_progressItemKey(it.difficulty, it.levelIndex, it.completed)));
+      // 再把 remainingThisRound（失败但可能被其他逻辑动过的）补进去，去重
+      const finalKeys = new Set(finalPending.map(it => _progressItemKey(it.difficulty, it.levelIndex, it.completed)));
+      remainingThisRound.forEach(it => {
+        const k = _progressItemKey(it.difficulty, it.levelIndex, it.completed);
+        if (!finalKeys.has(k)) { finalPending.push(it); finalKeys.add(k); }
+      });
+      _writeStorageSafe(PENDING_PROGRESS_QUEUE_KEY, finalPending);
+      if (finalPending.length > 0 && depth < 3) {
+        await new Promise(r => setTimeout(r, 1200));
+        return this.flushPendingProgress(depth + 1);
+      }
+    } catch (err) {
+      console.warn('[progress] flushPendingProgress error:', err);
+    } finally {
+      this.globalData._flushingProgress = false;
+      const after = _readStorageSafe(PENDING_PROGRESS_QUEUE_KEY, []) || [];
+      if (after.length > 0 && depth < 3 && !this.globalData._flushRetryTimer) {
+        this.globalData._flushRetryTimer = setTimeout(() => {
+          this.globalData._flushRetryTimer = null;
+          this.flushPendingProgress(depth + 1);
+        }, 1800);
+      }
+    }
   },
 
   async initCollections() {
@@ -68,9 +229,9 @@ App({
         });
         if (result.result && result.result.success) {
           this.globalData.openid = result.result.openid;
-          // userInfo 需要通过 wx.getUserProfile 主动获取，不在登录阶段
           this.globalData.userInfo = null;
           await this.loadProgress();
+          this.flushPendingProgress();
         }
       } else {
         console.error('登录失败:', res.errMsg);
@@ -81,38 +242,45 @@ App({
   },
 
   async loadProgress() {
-    if (!this.globalData.openid) return;
-    try {
-      const result = await wx.cloud.callFunction({
-        name: 'getProgress',
-        data: { openid: this.globalData.openid }
-      });
-      this.globalData.userProgress = result.result || {};
-    } catch (error) {
-      console.error('加载进度失败:', error);
+    const localComposite = this._buildLocalCompositeProgress();
+    const inMemory = this.globalData.userProgress || {};
+    let cloudProgress = {};
+    if (this.globalData.openid) {
+      try {
+        const result = await wx.cloud.callFunction({
+          name: 'getProgress',
+          data: { openid: this.globalData.openid }
+        });
+        cloudProgress = result.result || {};
+      } catch (error) {
+        console.warn('[progress] 云端加载进度失败，使用本地进度:', error);
+      }
     }
+    const merged = _mergeProgressObjects([inMemory, localComposite, cloudProgress]);
+    this.globalData.userProgress = merged;
+    this._persistProgressSnapshot();
   },
 
-  async saveProgress(difficulty, levelIndex, completed) {
-    if (!this.globalData.openid) return;
-    try {
-      await wx.cloud.callFunction({
-        name: 'saveProgress',
-        data: {
-          openid: this.globalData.openid,
-          difficulty,
-          levelIndex,
-          completed
+  saveProgress(difficulty, levelIndex, completed) {
+    if (!this.globalData.userProgress[difficulty]) {
+      this.globalData.userProgress[difficulty] = [];
+    }
+    if (completed && !this.globalData.userProgress[difficulty].includes(levelIndex)) {
+      this.globalData.userProgress[difficulty].push(levelIndex);
+    }
+    this._persistProgressSnapshot();
+    this._enqueuePendingProgress(difficulty, levelIndex, completed);
+    if (this.globalData.openid) {
+      if (this.globalData._flushingProgress) {
+        if (!this.globalData._flushScheduledAfterUnlock) {
+          this.globalData._flushScheduledAfterUnlock = setTimeout(() => {
+            this.globalData._flushScheduledAfterUnlock = null;
+            this.flushPendingProgress(0);
+          }, 1500);
         }
-      });
-      if (!this.globalData.userProgress[difficulty]) {
-        this.globalData.userProgress[difficulty] = [];
+      } else {
+        this.flushPendingProgress(0);
       }
-      if (completed && !this.globalData.userProgress[difficulty].includes(levelIndex)) {
-        this.globalData.userProgress[difficulty].push(levelIndex);
-      }
-    } catch (error) {
-      console.error('保存进度失败:', error);
     }
   },
 
@@ -131,6 +299,8 @@ App({
         this.globalData.endlessUnlocked = false;
         wx.removeStorageSync('allLevelsCleared');
         wx.removeStorageSync('endlessUsedHashes');
+        _removeStorageSafe(PROGRESS_SNAPSHOT_KEY);
+        _removeStorageSafe(PENDING_PROGRESS_QUEUE_KEY);
         await this.loadProgress();
       }
       return result.result || { success: false };
@@ -151,13 +321,15 @@ App({
   isLevelUnlocked(difficulty) {
     if (difficulty === 1) return true;
     const prevCompleted = this.getCompletedCount(difficulty - 1);
-    return prevCompleted >= this.globalData.TOTAL_LEVELS;
+    const prevTotal = getTotalLevels(difficulty - 1);
+    return prevCompleted >= prevTotal;
   },
 
   getCurrentLevel(difficulty) {
     if (!this.isLevelUnlocked(difficulty)) return null;
     const completed = this.getCompletedCount(difficulty);
-    return Math.min(completed + 1, this.globalData.TOTAL_LEVELS);
+    const totalLvs = getTotalLevels(difficulty);
+    return Math.min(completed + 1, totalLvs);
   },
 
   setSfxOn(on) {
@@ -228,7 +400,8 @@ App({
   isAllLevelsCleared() {
     const totalDiffs = this.globalData.difficultyLevels.length;
     for (let i = 1; i <= totalDiffs; i++) {
-      if (this.getCompletedCount(i) < this.globalData.TOTAL_LEVELS) {
+      const totalLvs = getTotalLevels(i);
+      if (this.getCompletedCount(i) < totalLvs) {
         return false;
       }
     }

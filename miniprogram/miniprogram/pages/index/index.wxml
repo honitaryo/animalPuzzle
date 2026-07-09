@@ -32,7 +32,7 @@
     <view 
       wx:for="{{levelCardsData}}" 
       wx:key="id"
-      class="level-card {{item.unlocked ? '' : 'locked'}}"
+      class="level-card {{item.colorClass}} {{item.isEndless ? 'endless' : ''}} {{item.unlocked ? '' : 'locked'}}"
       bindtap="handleLevelCardTap"
       data-level-id="{{item.id}}"
     >

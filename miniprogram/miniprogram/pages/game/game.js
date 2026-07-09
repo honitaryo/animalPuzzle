@@ -130,7 +130,7 @@ Page({
 
     this.loadLevel(level - 1);
     const tutorialShown = !!wx.getStorageSync('tutorialShown');
-    this._shouldShowTutorial = (level === 1 && !tutorialShown);
+    this._shouldShowTutorial = (difficulty === 1 && level === 1 && !tutorialShown);
   },
 
   onReady() {
@@ -212,6 +212,7 @@ Page({
     if (app.globalData.bgmOn !== false) {
       app.resumeBgm();
     }
+    if (typeof app.flushPendingProgress === 'function') app.flushPendingProgress();
   },
 
   onPageTouchStart() {
@@ -379,6 +380,10 @@ Page({
     wx.setNavigationBarTitle({
       title: `第 ${levelIndex + 1} 关`
     });
+
+    if (typeof app.flushPendingProgress === 'function') {
+      setTimeout(() => app.flushPendingProgress(), 600);
+    }
   },
 
   loadEndlessLevel(endlessData) {
@@ -418,6 +423,10 @@ Page({
       endlessSolution: endlessData.solution,
       endlessHintData: endlessData.hintData
     });
+
+    if (typeof app.flushPendingProgress === 'function') {
+      setTimeout(() => app.flushPendingProgress(), 600);
+    }
   },
 
   refreshBoardDisplay() {
@@ -985,6 +994,8 @@ Page({
         const levelsData = getLevelsData(this.data.difficulty);
         const isLastLevel = this.data.currentLevel === levelsData.length - 1;
         if (isLastLevel) {
+          if (typeof app._persistProgressSnapshot === 'function') app._persistProgressSnapshot();
+          if (typeof app.checkAndSetAllCleared === 'function') app.checkAndSetAllCleared();
           const diffs = app.globalData.difficultyLevels;
           const cur = diffs.find(d => d.id === this.data.difficulty);
           const next = diffs.find(d => d.id === this.data.difficulty + 1);
@@ -1066,10 +1077,9 @@ Page({
     this._countdownTimer = null;
   },
 
-  async saveProgress() {
-    if (!app.globalData.openid) return;
+  saveProgress() {
     try {
-      await app.saveProgress(this.data.difficulty, this.data.currentLevel + 1, true);
+      app.saveProgress(this.data.difficulty, this.data.currentLevel + 1, true);
     } catch (error) {
       console.error('保存进度失败:', error);
     }

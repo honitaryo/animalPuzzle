@@ -963,7 +963,7 @@
 }
 
 .badge-endless {
-  background: linear-gradient(135deg, #FF6B6B 0%, #AA96DA 50%, #4ECDC4 100%);
+  background: linear-gradient(135deg, #FF6B6B 0%, #AA96DA 25%, #4ECDC4 50%, #AA96DA 75%, #FF6B6B 100%);
   color: #fff;
   padding: 6rpx 20rpx;
   border-radius: 20rpx;
@@ -979,7 +979,7 @@
 }
 
 .progress-endless {
-  background: linear-gradient(90deg, #FF6B6B, #AA96DA, #4ECDC4);
+  background: linear-gradient(90deg, #FF6B6B 0%, #AA96DA 25%, #4ECDC4 50%, #AA96DA 75%, #FF6B6B 100%);
   background-size: 200% 100%;
   animation: endless-progress-shine 3s linear infinite;
 }
