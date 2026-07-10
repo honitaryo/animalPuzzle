@@ -159,6 +159,23 @@ Page({
     this.checkAllClearedAndCelebrate();
   },
 
+  onShareAppMessage() {
+    return {
+      title: '转转思维卡',
+      desc: '超好玩的动物遮板推理小游戏，5 大模式 72 关卡等你来挑战！',
+      path: '/pages/index/index',
+      imageUrl: '/images/newLogo.png'
+    };
+  },
+
+  onShareTimeline() {
+    return {
+      title: '转转思维卡 | 烧脑动物推理，你能闯到第几关？',
+      query: '',
+      imageUrl: '/images/newLogo.png'
+    };
+  },
+
   // 后台静默同步云数据（不阻塞 UI）
   async syncProgressFromCloud() {
     if (!app.globalData.openid) return;

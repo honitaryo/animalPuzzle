@@ -122,6 +122,15 @@
             <view class="reset-confirm-btn confirm" bindtap="confirmReset">确认重置</view>
           </view>
         </view>
+        <view class="setting-item setting-item-share">
+          <view class="setting-label-wrap">
+            <view class="setting-icon flat-icon-share">📤</view>
+            <text class="setting-label-text">分享</text>
+          </view>
+          <button class="share-btn" open-type="share" hover-class="share-btn-hover">
+            分享
+          </button>
+        </view>
       </view>
     </view>
   </view>

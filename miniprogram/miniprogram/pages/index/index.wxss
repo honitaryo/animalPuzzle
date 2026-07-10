@@ -285,6 +285,48 @@
   box-sizing: border-box;
 }
 
+/* 分享图标 + 按钮样式 */
+.flat-icon-share {
+  width: 36rpx;
+  height: 36rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34rpx;
+  line-height: 1;
+}
+
+.setting-item-share .setting-icon {
+  width: 36rpx;
+  height: 36rpx;
+  text-align: center;
+}
+
+.share-btn {
+  margin: 0 !important;
+  padding: 12rpx 20rpx !important;
+  font-size: 24rpx !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  color: #fff !important;
+  background: linear-gradient(135deg, #E8A85C, #C4823E) !important;
+  border-radius: 30rpx !important;
+  box-shadow: 0 4rpx 12rpx rgba(196, 130, 62, 0.28) !important;
+  border: none !important;
+  min-width: 0 !important;
+  width: auto !important;
+}
+
+.share-btn::after {
+  border: none !important;
+}
+
+.share-btn-hover {
+  transform: scale(0.96) !important;
+  opacity: 0.92 !important;
+  box-shadow: 0 2rpx 6rpx rgba(196, 130, 62, 0.22) !important;
+}
+
 .header-btn-text {
   font-size: 32rpx;
   color: #8B5A2B;
