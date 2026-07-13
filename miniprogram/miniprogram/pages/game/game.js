@@ -987,7 +987,7 @@ Page({
     if (isCorrect) {
       app.playSfxWin();
       if (this.data.isEndless) {
-        this.showModal('🎉', '恭喜过关！', `用了 ${this.data.moves} 步完成无尽挑战！`);
+        this.showModal('🎉', '恭喜过关！', '恭喜完成本轮无尽挑战！');
         this.setData({ showAgainBtn: true, showHomeBtn: true, showNextBtn: false });
       } else {
         this.saveProgress();
@@ -995,7 +995,6 @@ Page({
         const isLastLevel = this.data.currentLevel === levelsData.length - 1;
         if (isLastLevel) {
           if (typeof app._persistProgressSnapshot === 'function') app._persistProgressSnapshot();
-          if (typeof app.checkAndSetAllCleared === 'function') app.checkAndSetAllCleared();
           const diffs = app.globalData.difficultyLevels;
           const cur = diffs.find(d => d.id === this.data.difficulty);
           const next = diffs.find(d => d.id === this.data.difficulty + 1);
@@ -1009,7 +1008,7 @@ Page({
           }
           this.setData({ showHomeBtn: true, showNextBtn: false });
         } else {
-          this.showModal('🎉', '恭喜过关！', `用了 ${this.data.moves} 步完成！`);
+          this.showModal('🎉', '恭喜过关！', '太棒了，继续挑战下一关！');
           this.setData({ showNextBtn: true });
         }
       }

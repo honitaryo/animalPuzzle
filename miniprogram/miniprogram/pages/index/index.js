@@ -58,16 +58,17 @@ Page({
     app.primeAudio();
     this.setData({
       sfxOn: app.globalData.sfxOn !== false,
-      bgmOn: app.globalData.bgmOn !== false,
-      endlessUnlocked: app.globalData.endlessUnlocked || false
+      bgmOn: app.globalData.bgmOn !== false
     });
-    // 只有首次加载完成后，onShow 才更新卡片数据和检查通关
-    // 首次启动时必须等 onLoad 里的 loadProgress() 真正跑完才关 loading
     if (this._firstLoadCompleted) {
       if (app.globalData.userProgress && Object.keys(app.globalData.userProgress).length > 0) {
-        this.buildLevelCardsData();
+        // ✅ 必须先调 checkAndSetAllCleared，再刷无尽模式状态：只有 check 才能拿到 justCleared=true 并生成纸屑庆祝弹窗
+        //    （不能像之前那样反过来，checkAndSetAllCleared 的结果会把 allLevelsCleared 写 true，只有一次返回 true 的机会）
         this.checkAllClearedAndCelebrate();
+        this.buildLevelCardsData();
       }
+      // ✅ 最后刷一次，确保 endlessUnlocked 是最新值（全通关后也能显示无尽模式卡片）
+      this.setData({ endlessUnlocked: app.globalData.endlessUnlocked || false });
     }
     this.syncProgressFromCloud();
     if (typeof app.flushPendingProgress === 'function') app.flushPendingProgress();

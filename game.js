@@ -1016,7 +1016,7 @@ class Game {
         });
         
         if (isCorrect) {
-            this.showModal('🎉', '恭喜过关！', `用了 ${this.moves} 步完成！`);
+            this.showModal('🎉', '恭喜过关！', `恭喜完成本关挑战！`);
             document.getElementById('nextLevelBtn').style.display = 'inline-block';
             document.getElementById('submitBtn').style.display = 'none';
         } else {
