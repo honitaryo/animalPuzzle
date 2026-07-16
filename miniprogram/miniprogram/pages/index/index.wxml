@@ -38,7 +38,8 @@
     >
       <view class="level-icon-wrap">
         <view class="level-icon-bg" style="background: {{item.unlocked ? item.iconBgColor : '#E8E8E8'}};">
-          {{item.animal}}
+          <image wx:if="{{item.id !== 0}}" class="level-icon-img" src="{{item.animal}}" mode="aspectFit"></image>
+          <text wx:else>{{item.animal}}</text>
         </view>
         <view wx:if="{{!item.unlocked}}" class="level-lock-overlay">🔒</view>
       </view>

@@ -1,10 +1,10 @@
 const ANIMALS = {
-  LION: '🦁',
-  RHINO: '🦏',
-  TIGER: '🐯',
-  ELEPHANT: '🐘',
-  ZEBRA: '🦓',
-  GAZELLE: '🦌',
+  LION: '/images/LION.png',
+  RHINO: '/images/RHINO.png',
+  TIGER: '/images/TIGER.png',
+  ELEPHANT: '/images/ELEPHANT.png',
+  ZEBRA: '/images/ZEBRA.png',
+  GAZELLE: '/images/GAZELLE.png',
   EMPTY: ''
 };
 

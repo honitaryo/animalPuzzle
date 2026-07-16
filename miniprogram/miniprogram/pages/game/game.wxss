@@ -85,6 +85,17 @@
   min-height: 64rpx;
 }
 
+.target-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.target-title-icon {
+  width: 36rpx;
+  height: 36rpx;
+}
+
 .target-title {
   font-size: 28rpx;
   color: #3D3027;
@@ -129,8 +140,13 @@
 }
 
 .target-animal {
-  font-size: 44rpx;
-  line-height: 1;
+  width: 48rpx;
+  height: 48rpx;
+}
+
+.cell-animal {
+  width: 72rpx;
+  height: 72rpx;
 }
 
 .target-count {
@@ -812,6 +828,13 @@
   display: block;
   margin-bottom: 16rpx;
   line-height: 1;
+}
+
+.tutorial-icon-img {
+  width: 96rpx;
+  height: 96rpx;
+  display: block;
+  margin: 0 auto 16rpx;
 }
 
 .tutorial-step-tag {

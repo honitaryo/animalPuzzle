@@ -1,14 +1,17 @@
 <view class="game-container" bindtouchstart="onPageTouchStart" capture-bindtouchstart="onPageTouchStart">
   <view class="target-panel">
     <view class="target-header">
-      <text class="target-title">🎯 目标</text>
+      <view class="target-title-wrap">
+        <image class="target-title-icon" src="/images/AIM.png" mode="aspectFit"></image>
+        <text class="target-title">目标</text>
+      </view>
       <view class="tutorial-icon-btn" bindtap="showTutorialManual">
         <view class="flat-icon flat-icon-book"></view>
       </view>
     </view>
     <view class="target-list">
       <view wx:for="{{targetAnimals}}" wx:key="animal" class="target-item {{item.matched ? 'matched' : ''}}">
-        <text class="target-animal">{{item.emoji}}</text>
+        <image class="target-animal" src="{{item.emoji}}" mode="aspectFit"></image>
         <text class="target-count">{{item.count}}</text>
       </view>
     </view>
@@ -34,7 +37,7 @@
             wx:key="cellIdx"
             class="small-cell {{cell.isEmpty ? 'empty' : ''}} {{cell.isHidden ? 'hidden' : ''}}"
           >
-            {{cell.emoji}}
+            <image wx:if="{{!cell.isEmpty}}" class="cell-animal" src="{{cell.emoji}}" mode="aspectFit"></image>
           </view>
         </view>
         
@@ -66,7 +69,7 @@
   </view>
 
   <view class="card-slots-section">
-    <text class="slots-title">🎴 卡片库</text>
+    <text class="slots-title">卡片库</text>
     <view class="card-slots">
       <view 
         wx:for="{{slotCardsData}}" 
@@ -177,7 +180,9 @@
 
     <view class="tutorial-content-wrap guide-{{guidePanelPos}}">
       <view class="tutorial-content">
-        <text class="tutorial-icon">{{tutorialSteps[tutorialStep].icon}}</text>
+        <image wx:if="{{tutorialSteps[tutorialStep].isImage}}" 
+          class="tutorial-icon-img" src="{{tutorialSteps[tutorialStep].icon}}" mode="aspectFit"></image>
+        <text wx:else class="tutorial-icon">{{tutorialSteps[tutorialStep].icon}}</text>
         <text class="tutorial-step-tag">第 {{tutorialStep}} / 3 步</text>
         <text class="tutorial-title">{{tutorialSteps[tutorialStep].title}}</text>
         <view class="tutorial-text">

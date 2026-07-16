@@ -35,7 +35,8 @@ Page({
     tutorialSteps: [
       {},
       {
-        icon: '🎯',
+        icon: '/images/AIM.png',
+        isImage: true,
         title: '认识目标',
         lines: [
           '顶部面板显示了本关需要',

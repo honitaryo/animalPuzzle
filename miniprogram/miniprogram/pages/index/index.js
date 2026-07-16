@@ -11,19 +11,19 @@ function getTotalLevels(levelId) {
 }
 
 const levelConfig = [
-  { id: 1, name: '草原新手', icon: '🌱', animal: '🦁', colorClass: 'grass',
+  { id: 1, name: '草原新手', icon: '🌱', animal: '/images/LION.png', colorClass: 'grass',
     badgeClass: 'badge-grass', progressClass: 'progress-grass',
     iconBgColor: '#E8F5E0', desc: '入门引导·1-2种目标动物' },
-  { id: 2, name: '丛林探索', icon: '🌿', animal: '🐅', colorClass: 'jungle',
+  { id: 2, name: '丛林探索', icon: '🌿', animal: '/images/TIGER.png', colorClass: 'jungle',
     badgeClass: 'badge-jungle', progressClass: 'progress-jungle',
     iconBgColor: '#D9EDDB', desc: '策略初显·2-5种目标动物' },
-  { id: 3, name: '沼泽挑战', icon: '🍂', animal: '🦏', colorClass: 'swamp',
+  { id: 3, name: '沼泽挑战', icon: '🍂', animal: '/images/RHINO.png', colorClass: 'swamp',
     badgeClass: 'badge-swamp', progressClass: 'progress-swamp',
     iconBgColor: '#F5EDE0', desc: '多动物组合·空格干扰' },
-  { id: 4, name: '荒野大师', icon: '🔥', animal: '🐘', colorClass: 'wild',
+  { id: 4, name: '荒野大师', icon: '🔥', animal: '/images/ELEPHANT.png', colorClass: 'wild',
     badgeClass: 'badge-wild', progressClass: 'progress-wild',
     iconBgColor: '#F5E0E0', desc: '高难组合·极限挑战' },
-  { id: 5, name: '巅峰对决', icon: '⚡', animal: '🦅', colorClass: 'peak',
+  { id: 5, name: '巅峰对决', icon: '⚡', animal: '/images/EAGLES.png', colorClass: 'peak',
     badgeClass: 'badge-peak', progressClass: 'progress-peak',
     iconBgColor: '#E8E0F5', desc: '终极难题·大师试炼' }
 ];

@@ -376,6 +376,11 @@
   font-size: 56rpx;
 }
 
+.level-icon-img {
+  width: 64rpx;
+  height: 64rpx;
+}
+
 .level-lock-overlay {
   position: absolute;
   top: 0;
