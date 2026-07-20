@@ -93,10 +93,10 @@
       </view>
     </view>
     <view class="slots-hint" wx:if="{{selectedCard !== null}}">
-      💡 点击已放置的卡片旋转，或拖拽卡片到空位
+      提示：点击已放置的卡片旋转，或拖拽卡片到空位
     </view>
     <view class="slots-hint" wx:else>
-      💡 点击卡片旋转，拖拽卡片到棋盘放置
+      提示：点击卡片旋转，拖拽卡片到棋盘放置
     </view>
   </view>
 
@@ -147,7 +147,7 @@
 
   <view class="hint-modal-overlay {{showHintModal ? 'show' : ''}}" bindtap="closeHintModal">
     <view class="hint-modal" catchtap="stopPropagation">
-      <text class="hint-title">💡 形状提示</text>
+      <text class="hint-title">形状提示</text>
       <view class="hint-grid">
         <view wx:for="{{hintShapes}}" wx:key="name" class="hint-item">
           <view class="hint-card" style="--card-color: {{item.color}};">
@@ -200,7 +200,7 @@
         </view>
         <view class="tutorial-tip" wx:if="{{tutorialStep === 3}}">
           <text class="tip-text">→ 全部放好后</text>
-          <text class="tip-arrow tip-arrow-right">▶</text>
+          <text class="tip-arrow tip-arrow-right">›</text>
         </view>
         <view class="tutorial-footer">
           <view class="tutorial-skip" bindtap="closeTutorial">跳过</view>

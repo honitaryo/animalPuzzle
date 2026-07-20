@@ -45,17 +45,19 @@ Page({
         ]
       },
       {
-        icon: '🃏',
+        icon: '/images/AIM.png',
+        isImage: true,
         title: '使用卡片',
         lines: [
-          '👆 点击卡片：顺时针旋转 90°',
-          '👆 拖拽卡片：放到棋盘遮住动物',
-          '↩️ 拖回卡槽：取回已放置的卡片',
-          '🔄 4 张卡片需全部用上'
+          '点击卡片：顺时针旋转 90°',
+          '拖拽卡片：放到棋盘遮住动物',
+          '拖回卡槽：取回已放置的卡片',
+          '4 张卡片需全部用上'
         ]
       },
       {
-        icon: '✅',
+        icon: '/images/AIM.png',
+        isImage: true,
         title: '提交答案',
         lines: [
           '所有 4 个棋盘都放上卡片后',
@@ -342,7 +344,7 @@ Page({
     const levelsData = getLevelsData(this.data.difficulty);
     const levelData = levelsData[levelIndex];
     if (!levelData) {
-      this.showToast('该关卡不存在', '❌');
+      this.showToast('该关卡不存在');
       return;
     }
 
@@ -472,7 +474,7 @@ Page({
 
     if (this.data.selectedCard === null) {
       app.playSfxError();
-      this.showToast('请先选择一张卡片', '💡');
+      this.showToast('请先选择一张卡片');
       return;
     }
 
@@ -968,7 +970,7 @@ Page({
         });
       } else {
         app.playSfxError();
-        this.showToast('该关卡暂无提示', '💡');
+        this.showToast('该关卡暂无提示');
       }
     }
   },
@@ -977,7 +979,7 @@ Page({
     app.playSfxClick();
     if (!this.data.canSubmit) {
       app.playSfxError();
-      this.showToast('请先完成所有卡片放置', '💡');
+      this.showToast('请先完成所有卡片放置');
       return;
     }
 
@@ -988,7 +990,7 @@ Page({
     if (isCorrect) {
       app.playSfxWin();
       if (this.data.isEndless) {
-        this.showModal('🎉', '恭喜过关！', '恭喜完成本轮无尽挑战！');
+        this.showModal('', '恭喜过关！', '恭喜完成本轮无尽挑战！');
         this.setData({ showAgainBtn: true, showHomeBtn: true, showNextBtn: false });
       } else {
         this.saveProgress();
@@ -1002,20 +1004,20 @@ Page({
           const curName = cur ? cur.name : '本难度';
           if (next) {
             const msg = `恭喜通关「${curName}」全部关卡！\n已解锁「${next.name}」，继续冒险吧！`;
-            this.showModal('🏆', `通关${curName}`, msg);
+            this.showModal('', `通关${curName}`, msg);
           } else {
-            const msg = '恭喜你完成了所有难度所有关卡！\n你是真正的动物大师！🦁🦏🐯🐘🦓🦌';
-            this.showModal('🏆', '全部通关！', msg);
+            const msg = '恭喜你完成了所有难度所有关卡！\n你是真正的动物大师！';
+            this.showModal('', '全部通关！', msg);
           }
           this.setData({ showHomeBtn: true, showNextBtn: false });
         } else {
-          this.showModal('🎉', '恭喜过关！', '太棒了，继续挑战下一关！');
+          this.showModal('', '恭喜过关！', '太棒了，继续挑战下一关！');
           this.setData({ showNextBtn: true });
         }
       }
     } else {
       app.playSfxError();
-      this.showModal('😢', '不匹配', '可见的动物数量与目标不一致，请重试！');
+      this.showModal('', '不匹配', '可见的动物数量与目标不一致，请重试！');
     }
   },
 
@@ -1111,7 +1113,7 @@ Page({
 
   stopPropagation() {},
 
-  showToast(message, icon = '💡') {
+  showToast(message, icon = '') {
     this.setData({ toastMsg: message, toastIcon: icon, showToast: true });
     setTimeout(() => {
       this.setData({ showToast: false });

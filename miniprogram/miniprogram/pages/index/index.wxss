@@ -218,7 +218,7 @@
   border-bottom: 12rpx solid transparent;
 }
 
-/* 扁平风格：音乐图标 — 🎵音符效果 */
+/* 扁平风格：音乐图标 */
 .flat-icon-music {
   width: 36rpx;
   height: 36rpx;
@@ -831,10 +831,15 @@
 .confetti-particle {
   position: absolute;
   top: -60rpx;
+  border-radius: 4rpx;
   animation-name: confetti-fall;
   animation-timing-function: ease-in;
   animation-iteration-count: 1;
   animation-fill-mode: forwards;
+}
+
+.confetti-circle {
+  border-radius: 50%;
 }
 
 @keyframes confetti-fall {
@@ -901,19 +906,6 @@
   100% { background-position: 200% 50%; }
 }
 
-.celebrate-trophy {
-  font-size: 140rpx;
-  text-align: center;
-  margin-top: 48rpx;
-  line-height: 1;
-  animation: trophy-bounce 1.2s ease-in-out infinite;
-}
-
-@keyframes trophy-bounce {
-  0%, 100% { transform: translateY(0) rotate(-5deg); }
-  50% { transform: translateY(-16rpx) rotate(5deg); }
-}
-
 .celebrate-title {
   font-size: 52rpx;
   font-weight: 800;
@@ -928,13 +920,6 @@
   text-align: center;
   color: #8B7355;
   margin-top: 12rpx;
-}
-
-.celebrate-animals {
-  font-size: 48rpx;
-  text-align: center;
-  margin-top: 24rpx;
-  letter-spacing: 8rpx;
 }
 
 .celebrate-divider {
@@ -1005,9 +990,6 @@
   box-shadow: 0 4rpx 12rpx rgba(240, 185, 60, 0.3);
 }
 
-.celebrate-btn-arrow {
-  font-size: 24rpx;
-}
 
 .badge-endless {
   background: linear-gradient(135deg, #FF6B6B 0%, #AA96DA 25%, #4ECDC4 50%, #AA96DA 75%, #FF6B6B 100%);

@@ -41,7 +41,7 @@
           <image wx:if="{{item.id !== 0}}" class="level-icon-img" src="{{item.animal}}" mode="aspectFit"></image>
           <text wx:else>{{item.animal}}</text>
         </view>
-        <view wx:if="{{!item.unlocked}}" class="level-lock-overlay">🔒</view>
+        <view wx:if="{{!item.unlocked}}" class="level-lock-overlay"></view>
       </view>
       <view class="level-info">
         <view class="level-name-row">
@@ -125,7 +125,7 @@
         </view>
         <view class="setting-item setting-item-share">
           <view class="setting-label-wrap">
-            <view class="setting-icon flat-icon-share">📤</view>
+            <view class="setting-icon flat-icon-share"></view>
             <text class="setting-label-text">分享</text>
           </view>
           <button class="share-btn" open-type="share" hover-class="share-btn-hover">
@@ -145,20 +145,18 @@
     <view 
       wx:for="{{confettiParticles}}" 
       wx:key="id"
-      class="confetti-particle"
-      style="left: {{item.left}}%; animation-delay: {{item.delay}}s; animation-duration: {{item.duration}}s; font-size: {{item.size}}rpx; transform: rotate({{item.rotate}}deg);"
-    >{{item.emoji}}</view>
+      class="confetti-particle {{item.isCircle ? 'confetti-circle' : ''}}"
+      style="left: {{item.left}}%; animation-delay: {{item.delay}}s; animation-duration: {{item.duration}}s; width: {{item.size}}rpx; height: {{item.size}}rpx; background: {{item.color}}; transform: rotate({{item.rotate}}deg);"
+    ></view>
   </view>
 
   <view class="celebrate-overlay {{showCelebrateModal ? 'active' : ''}}" catchtap="stopPropagation">
     <view class="celebrate-modal">
       <view class="celebrate-bar"></view>
-      <view class="celebrate-trophy">🏆</view>
-      <view class="celebrate-title">全部通关！</view>
+      <text class="celebrate-title">全部通关！</text>
       <view class="celebrate-subtitle">恭喜你成为真正的动物大师！</view>
-      <view class="celebrate-animals">🦁🦏🐯🐘🦓🦌</view>
       <view class="celebrate-divider"></view>
-      <view class="celebrate-endless-title">♾️ 无尽模式已解锁</view>
+      <view class="celebrate-endless-title">无尽模式已解锁</view>
       <view class="celebrate-endless-desc">
         系统随机关卡·每关不重复\n挑战你的极限智慧！
       </view>
@@ -166,7 +164,7 @@
         <view class="celebrate-btn secondary" bindtap="closeCelebrateModal">稍后再说</view>
         <view class="celebrate-btn primary" bindtap="handleStartEndless">
           <text>开启无尽模式</text>
-          <text class="celebrate-btn-arrow">▶</text>
+          <view class="flat-icon-arrow-right"></view>
         </view>
       </view>
     </view>
