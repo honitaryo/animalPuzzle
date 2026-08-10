@@ -3,6 +3,13 @@ const { getLevelsData } = require('./utils/gameLogic.js');
 
 const PROGRESS_SNAPSHOT_KEY = 'progress_snapshot_v1';
 const PENDING_PROGRESS_QUEUE_KEY = 'pending_progress_queue_v1';
+const TROPHY_STATE_KEY = 'trophy_state_v1';
+const POINTS_PER_LEVEL = 10;
+
+const TROPHY_CONFIG = [
+  { id: 1, name: '铜质奖杯', cost: 30, normalImage: '/images/奖杯1.png', getImage: '/images/get奖杯1.png' },
+  { id: 2, name: '银质奖杯', cost: 60, normalImage: '/images/奖杯2.png', getImage: '/images/get奖杯2.png' }
+];
 
 function getTotalLevels(levelId) {
   if (!levelId || levelId === 0) return Infinity;
@@ -68,7 +75,8 @@ App({
       console.error('请使用 2.2.3 或以上的基础库以使用云能力');
     } else {
       wx.cloud.init({
-        env: 'cloud1-d9gcsv1u07500e71a',
+        //env: 'cloud1-d9gcsv1u07500e71a',开发环境
+        env: 'animalpuzzle-prod-d7dsr13d1d0c8e',
         traceUser: true
       });
     }
@@ -90,16 +98,18 @@ App({
       allLevelsCleared: allCleared,
       endlessUnlocked: allCleared,
       difficultyLevels: [
-        { id: 1, name: '草原新手', icon: '🌱', animal: '🦁', color: '#7EC850', page: 'pages/game/game' },
-        { id: 2, name: '丛林探索', icon: '🌿', animal: '🐅', color: '#3A7D44', page: 'pages/game/game' },
-        { id: 3, name: '沼泽挑战', icon: '🍂', animal: '🦏', color: '#C4823E', page: 'pages/game/game' },
-        { id: 4, name: '荒野大师', icon: '🔥', animal: '🐘', color: '#A13D3D', page: 'pages/game/game' },
-        { id: 5, name: '巅峰对决', icon: '⚡', animal: '🦅', color: '#7E4DC8', page: 'pages/game/game' }
+        { id: 1, name: '草原新手', icon: '初', animal: '/images/LION.png', color: '#7EC850', page: 'pages/game/game' },
+        { id: 2, name: '丛林探索', icon: '探', animal: '/images/TIGER.png', color: '#3A7D44', page: 'pages/game/game' },
+        { id: 3, name: '沼泽挑战', icon: '挑', animal: '/images/RHINO.png', color: '#C4823E', page: 'pages/game/game' },
+        { id: 4, name: '荒野大师', icon: '野', animal: '/images/ELEPHANT.png', color: '#A13D3D', page: 'pages/game/game' },
+        { id: 5, name: '巅峰对决', icon: '巅', animal: '/images/EAGLES.png', color: '#7E4DC8', page: 'pages/game/game' }
       ],
+      trophyState: { redeemed: [], spent: 0 },
       _flushingProgress: false
     };
 
     this.globalData.userProgress = this._buildLocalCompositeProgress();
+    this._loadTrophyState();
 
     // 初始化数据库集合（不阻塞登录）
     this.initCollections().catch(err => {
@@ -231,6 +241,7 @@ App({
           this.globalData.openid = result.result.openid;
           this.globalData.userInfo = null;
           await this.loadProgress();
+          this._syncTrophyStateFromCloud();
           this.flushPendingProgress();
         }
       } else {
@@ -297,10 +308,12 @@ App({
         this.globalData.userProgress = {};
         this.globalData.allLevelsCleared = false;
         this.globalData.endlessUnlocked = false;
+        this.globalData.trophyState = { redeemed: [], spent: 0 };
         wx.removeStorageSync('allLevelsCleared');
         wx.removeStorageSync('endlessUsedHashes');
         _removeStorageSafe(PROGRESS_SNAPSHOT_KEY);
         _removeStorageSafe(PENDING_PROGRESS_QUEUE_KEY);
+        _removeStorageSafe(TROPHY_STATE_KEY);
         await this.loadProgress();
       }
       return result.result || { success: false };
@@ -395,6 +408,104 @@ App({
 
   resumeBgm() {
     audioManager.resumeBgm();
+  },
+
+  calculatePoints() {
+    const progress = this.globalData.userProgress || {};
+    let totalCompleted = 0;
+    Object.keys(progress).forEach(difficulty => {
+      const arr = progress[difficulty];
+      if (Array.isArray(arr)) {
+        totalCompleted += arr.length;
+      }
+    });
+    return totalCompleted * POINTS_PER_LEVEL;
+  },
+
+  getAvailablePoints() {
+    const total = this.calculatePoints();
+    const spent = (this.globalData.trophyState && this.globalData.trophyState.spent) || 0;
+    return Math.max(0, total - spent);
+  },
+
+  getTrophyConfig() {
+    return TROPHY_CONFIG;
+  },
+
+  getRedeemedTrophies() {
+    return (this.globalData.trophyState && this.globalData.trophyState.redeemed) || [];
+  },
+
+  isTrophyRedeemed(trophyId) {
+    return this.getRedeemedTrophies().includes(Number(trophyId));
+  },
+
+  redeemTrophy(trophyId) {
+    const trophy = TROPHY_CONFIG.find(t => t.id === Number(trophyId));
+    if (!trophy) return { success: false, error: '奖杯不存在' };
+    if (this.isTrophyRedeemed(trophy.id)) return { success: false, error: '已兑换过该奖杯' };
+
+    const available = this.getAvailablePoints();
+    if (available < trophy.cost) return { success: false, error: '积分不足' };
+
+    this.globalData.trophyState.redeemed.push(trophy.id);
+    this.globalData.trophyState.spent += trophy.cost;
+    this._persistTrophyState();
+    this._syncTrophyStateToCloud();
+    return { success: true, trophy };
+  },
+
+  _loadTrophyState() {
+    const saved = _readStorageSafe(TROPHY_STATE_KEY, null);
+    if (saved && Array.isArray(saved.redeemed) && typeof saved.spent === 'number') {
+      this.globalData.trophyState = {
+        redeemed: saved.redeemed.map(id => Number(id)),
+        spent: saved.spent
+      };
+    } else {
+      this.globalData.trophyState = { redeemed: [], spent: 0 };
+    }
+  },
+
+  _persistTrophyState() {
+    _writeStorageSafe(TROPHY_STATE_KEY, this.globalData.trophyState || { redeemed: [], spent: 0 });
+  },
+
+  async _syncTrophyStateFromCloud() {
+    if (!this.globalData.openid) return;
+    try {
+      const result = await wx.cloud.callFunction({
+        name: 'getTrophyState',
+        data: { openid: this.globalData.openid }
+      });
+      if (result && result.result && result.result.success && result.result.state) {
+        const cloudState = result.result.state;
+        const cloudRedeemed = Array.isArray(cloudState.redeemed) ? cloudState.redeemed.map(id => Number(id)) : [];
+        const cloudSpent = typeof cloudState.spent === 'number' ? cloudState.spent : 0;
+        const localRedeemed = this.globalData.trophyState.redeemed || [];
+        const mergedRedeemed = Array.from(new Set([...localRedeemed, ...cloudRedeemed])).sort((a, b) => a - b);
+        const mergedSpent = Math.max(cloudSpent, this.globalData.trophyState.spent || 0);
+        this.globalData.trophyState = { redeemed: mergedRedeemed, spent: mergedSpent };
+        this._persistTrophyState();
+      }
+    } catch (error) {
+      console.warn('[trophy] 云端同步奖杯状态失败:', error);
+    }
+  },
+
+  async _syncTrophyStateToCloud() {
+    if (!this.globalData.openid) return;
+    try {
+      await wx.cloud.callFunction({
+        name: 'saveTrophyState',
+        data: {
+          openid: this.globalData.openid,
+          state: this.globalData.trophyState || { redeemed: [], spent: 0 }
+        }
+      });
+    } catch (error) {
+      console.warn('[trophy] 上传奖杯状态失败:', error);
+    }
   },
 
   isAllLevelsCleared() {

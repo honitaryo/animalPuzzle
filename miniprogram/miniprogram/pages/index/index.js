@@ -47,7 +47,8 @@ Page({
     loadingText: '正在进入游戏...',
     showCelebrateModal: false,
     confettiParticles: [],
-    endlessUnlocked: app.globalData.endlessUnlocked || false
+    endlessUnlocked: app.globalData.endlessUnlocked || false,
+    userPoints: 0
   },
 
   onLoad() {
@@ -58,7 +59,8 @@ Page({
     app.primeAudio();
     this.setData({
       sfxOn: app.globalData.sfxOn !== false,
-      bgmOn: app.globalData.bgmOn !== false
+      bgmOn: app.globalData.bgmOn !== false,
+      userPoints: app.getAvailablePoints()
     });
     if (this._firstLoadCompleted) {
       if (app.globalData.userProgress && Object.keys(app.globalData.userProgress).length > 0) {
@@ -154,7 +156,8 @@ Page({
     this._firstLoadCompleted = true;
     this.setData({ 
       isLoading: false,
-      endlessUnlocked: app.globalData.endlessUnlocked || false
+      endlessUnlocked: app.globalData.endlessUnlocked || false,
+      userPoints: app.getAvailablePoints()
     });
     this.checkAllClearedAndCelebrate();
   },
@@ -402,6 +405,13 @@ Page({
     } else {
       this.showToast(' 太厉害了！所有关卡已全部通关！', '');
     }
+  },
+
+  goToTrophy() {
+    app.playSfxClick();
+    wx.navigateTo({
+      url: '/pages/trophy/trophy'
+    });
   },
 
   handleSettings() {

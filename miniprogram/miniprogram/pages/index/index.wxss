@@ -147,6 +147,12 @@
   justify-content: center;
 }
 
+.header-btn-icon-img {
+  width: 36rpx;
+  height: 36rpx;
+  flex-shrink: 0;
+}
+
 /* 扁平风格：播放（继续）图标 — 实心三角形 */
 .flat-icon-play {
   width: 0;
@@ -157,149 +163,16 @@
   border-bottom: 15rpx solid transparent;
 }
 
-/* 扁平风格：设置图标 — 简洁滑块风格 */
-.flat-icon-settings {
+.settings-title-icon-img,
+.setting-icon-img {
   width: 36rpx;
   height: 36rpx;
-  position: relative;
+  flex-shrink: 0;
 }
 
-.flat-icon-settings::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 7rpx;
-  width: 36rpx;
-  height: 4rpx;
-  background: #8B5A2B;
-  border-radius: 2rpx;
-  box-shadow: 0 9rpx 0 0 #8B5A2B, 0 18rpx 0 0 #8B5A2B;
-}
-
-.flat-icon-settings::after {
-  content: '';
-  position: absolute;
-  right: 2rpx;
-  top: 4rpx;
-  width: 8rpx;
-  height: 10rpx;
-  background: #8B5A2B;
-  border-radius: 2rpx;
-  box-shadow: -16rpx 9rpx 0 0 #8B5A2B, -6rpx 18rpx 0 0 #8B5A2B;
-}
-
-/* 扁平风格：音量图标 — 简洁喇叭 */
-.flat-icon-volume {
-  width: 36rpx;
-  height: 36rpx;
-  position: relative;
-}
-
-.flat-icon-volume::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 12rpx;
-  width: 12rpx;
-  height: 12rpx;
-  background: #8B5A2B;
-  border-radius: 2rpx;
-}
-
-.flat-icon-volume::after {
-  content: '';
-  position: absolute;
-  left: 8rpx;
-  top: 6rpx;
-  width: 0;
-  height: 0;
-  border-right: 22rpx solid #8B5A2B;
-  border-top: 12rpx solid transparent;
-  border-bottom: 12rpx solid transparent;
-}
-
-/* 扁平风格：音乐图标 */
-.flat-icon-music {
-  width: 36rpx;
-  height: 36rpx;
-  position: relative;
-  background: linear-gradient(#8B5A2B, #8B5A2B) no-repeat;
-  background-size: 18rpx 4rpx;
-  background-position: 9rpx 5rpx;
-  border-radius: 2rpx;
-}
-
-.flat-icon-music::before {
-  content: '';
-  position: absolute;
-  left: 9rpx;
-  top: 5rpx;
-  width: 4rpx;
-  height: 20rpx;
-  background: #8B5A2B;
-  border-radius: 2rpx 0 0 2rpx;
-  box-shadow: 14rpx 2rpx 0 0 #8B5A2B;
-}
-
-.flat-icon-music::after {
-  content: '';
-  position: absolute;
-  left: 3rpx;
-  top: 22rpx;
-  width: 13rpx;
-  height: 10rpx;
-  background: #8B5A2B;
-  border-radius: 50%;
-  transform: rotate(-8deg);
-  box-shadow: 17rpx 3rpx 0 0 #8B5A2B;
-}
-
-/* 扁平风格：垃圾桶图标 — 简洁圆润 */
-.flat-icon-trash {
-  width: 36rpx;
-  height: 36rpx;
-  position: relative;
-}
-
-.flat-icon-trash::before {
-  content: '';
-  position: absolute;
-  left: 6rpx;
-  top: 8rpx;
-  width: 24rpx;
-  height: 4rpx;
-  background: #8B5A2B;
-  border-radius: 2rpx;
-}
-
-.flat-icon-trash::after {
-  content: '';
-  position: absolute;
-  left: 10rpx;
-  top: 14rpx;
-  width: 16rpx;
-  height: 20rpx;
-  border: 4rpx solid #8B5A2B;
-  border-top: none;
-  border-radius: 0 0 4rpx 4rpx;
-  box-sizing: border-box;
-}
-
-/* 分享图标 + 按钮样式 */
-.flat-icon-share {
-  width: 36rpx;
-  height: 36rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 34rpx;
-  line-height: 1;
-}
-
-.setting-item-share .setting-icon {
-  width: 36rpx;
-  height: 36rpx;
-  text-align: center;
+.settings-title-icon-img {
+  width: 40rpx;
+  height: 40rpx;
 }
 
 .share-btn {
@@ -333,6 +206,41 @@
   font-weight: 600;
   letter-spacing: 2rpx;
   line-height: 1;
+}
+
+.header-points {
+  background: linear-gradient(135deg, #FFF9E6 0%, #FFE8B8 100%);
+  border-color: rgba(255, 170, 50, 0.4);
+  min-width: 140rpx;
+}
+
+/* 扁平风格：奖杯图标 */
+.flat-icon-trophy {
+  width: 36rpx;
+  height: 36rpx;
+  position: relative;
+}
+
+.flat-icon-trophy::before {
+  content: '';
+  position: absolute;
+  left: 6rpx;
+  top: 6rpx;
+  width: 24rpx;
+  height: 20rpx;
+  background: #C4823E;
+  border-radius: 0 0 12rpx 12rpx;
+}
+
+.flat-icon-trophy::after {
+  content: '';
+  position: absolute;
+  left: 12rpx;
+  top: 26rpx;
+  width: 12rpx;
+  height: 8rpx;
+  background: #C4823E;
+  border-radius: 2rpx;
 }
 
 .level-cards {
@@ -674,12 +582,6 @@
   gap: 16rpx;
 }
 
-.settings-title-icon {
-  width: 40rpx;
-  height: 40rpx;
-  flex-shrink: 0;
-}
-
 .settings-title {
   font-size: 36rpx;
   font-weight: bold;
@@ -710,12 +612,6 @@
   display: flex;
   align-items: center;
   gap: 16rpx;
-}
-
-.setting-icon {
-  width: 36rpx;
-  height: 36rpx;
-  flex-shrink: 0;
 }
 
 .setting-label-text {

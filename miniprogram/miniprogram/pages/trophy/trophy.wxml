@@ -1,0 +1,43 @@
+<view class="trophy-container">
+  <view class="trophy-header">
+    <view class="back-btn" bindtap="goBack">
+      <view class="back-arrow"></view>
+      <text class="back-text">返回</text>
+    </view>
+    <text class="trophy-title">奖杯兑换</text>
+    <view class="points-badge">
+      <view class="points-icon"></view>
+      <text class="points-text">{{points}}</text>
+    </view>
+  </view>
+
+  <view class="trophy-subtitle">每通关 1 关获得 10 积分，兑换专属奖杯</view>
+
+  <view class="trophy-list">
+    <view 
+      wx:for="{{trophies}}" 
+      wx:key="id"
+      class="trophy-card {{item.redeemed ? 'redeemed' : ''}} {{points < item.cost && !item.redeemed ? 'locked' : ''}}"
+    >
+      <view class="trophy-image-wrap">
+        <image 
+          class="trophy-image" 
+          src="{{item.redeemed ? item.getImage : item.normalImage}}" 
+          mode="aspectFit"
+        ></image>
+        <view wx:if="{{item.redeemed}}" class="redeemed-tag">已兑换</view>
+      </view>
+      <view class="trophy-info">
+        <text class="trophy-name">{{item.name}}</text>
+        <text class="trophy-cost">{{item.cost}} 积分</text>
+      </view>
+      <view 
+        class="redeem-btn {{item.redeemed || points < item.cost ? 'disabled' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="handleRedeem"
+      >
+        {{item.redeemed ? '已获得' : (points >= item.cost ? '兑换' : '积分不足')}}
+      </view>
+    </view>
+  </view>
+</view>
