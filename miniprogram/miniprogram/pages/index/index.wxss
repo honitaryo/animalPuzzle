@@ -803,6 +803,8 @@
 }
 
 .celebrate-title {
+  display: block;
+  width: 100%;
   font-size: 52rpx;
   font-weight: 800;
   text-align: center;

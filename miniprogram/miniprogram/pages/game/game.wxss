@@ -593,9 +593,8 @@
 }
 
 .modal-icon {
-  font-size: 88rpx;
-  display: block;
-  line-height: 1;
+  width: 88rpx;
+  height: 88rpx;
 }
 
 .modal-title {

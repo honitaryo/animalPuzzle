@@ -121,7 +121,7 @@
     <view class="modal-content {{showNextBtn || showHomeBtn ? 'modal-win' : 'modal-info'}}" catchtap="stopPropagation">
       <view class="modal-accent-bar"></view>
       <view class="modal-icon-wrap">
-        <text class="modal-icon">{{modalIcon}}</text>
+        <image class="modal-icon" src="/images/庆祝.png" mode="aspectFit"></image>
       </view>
       <text class="modal-title">{{modalTitle}}</text>
       <text class="modal-message" wx:if="{{modalMessage}}">{{modalMessage}}</text>
