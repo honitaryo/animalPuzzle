@@ -15,7 +15,8 @@ exports.main = async (event, context) => {
 
   const safeState = {
     redeemed: Array.isArray(state && state.redeemed) ? state.redeemed : [],
-    spent: typeof (state && state.spent) === 'number' ? state.spent : 0
+    spent: typeof (state && state.spent) === 'number' ? state.spent : 0,
+    earnedPoints: typeof (state && state.earnedPoints) === 'number' ? state.earnedPoints : 0
   };
 
   try {

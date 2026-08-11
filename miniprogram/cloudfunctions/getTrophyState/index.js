@@ -18,19 +18,19 @@ exports.main = async (event, context) => {
     if (result.data && result.data.length > 0) {
       return {
         success: true,
-        state: result.data[0].state || { redeemed: [], spent: 0 }
+        state: result.data[0].state || { redeemed: [], spent: 0, earnedPoints: 0 }
       };
     }
     return {
       success: true,
-      state: { redeemed: [], spent: 0 }
+      state: { redeemed: [], spent: 0, earnedPoints: 0 }
     };
   } catch (error) {
     console.error('获取奖杯状态失败:', error);
     return {
       success: false,
       error: error.message,
-      state: { redeemed: [], spent: 0 }
+      state: { redeemed: [], spent: 0, earnedPoints: 0 }
     };
   }
 };

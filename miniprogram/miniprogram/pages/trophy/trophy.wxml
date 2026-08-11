@@ -1,14 +1,10 @@
 <view class="trophy-container">
   <view class="trophy-header">
-    <view class="back-btn" bindtap="goBack">
-      <view class="back-arrow"></view>
-      <text class="back-text">返回</text>
-    </view>
-    <text class="trophy-title">奖杯兑换</text>
-    <view class="points-badge">
+    <view class="points-badge points-badge-left">
       <view class="points-icon"></view>
       <text class="points-text">{{points}}</text>
     </view>
+    <text class="trophy-title">奖杯兑换</text>
   </view>
 
   <view class="trophy-subtitle">每通关 1 关获得 10 积分，兑换专属奖杯</view>

@@ -8,8 +8,9 @@
 .trophy-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   margin-bottom: 32rpx;
+  position: relative;
 }
 
 .back-btn {
@@ -41,6 +42,7 @@
   font-weight: 800;
   color: #6B4226;
   letter-spacing: 4rpx;
+  text-align: center;
 }
 
 .points-badge {
@@ -51,6 +53,10 @@
   background: linear-gradient(135deg, #FFF9E6 0%, #FFE8B8 100%);
   border-radius: 32rpx;
   border: 2rpx solid rgba(255, 170, 50, 0.3);
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .points-icon {

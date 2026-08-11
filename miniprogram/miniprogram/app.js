@@ -4,6 +4,7 @@ const { getLevelsData } = require('./utils/gameLogic.js');
 const PROGRESS_SNAPSHOT_KEY = 'progress_snapshot_v1';
 const PENDING_PROGRESS_QUEUE_KEY = 'pending_progress_queue_v1';
 const TROPHY_STATE_KEY = 'trophy_state_v1';
+const EARNED_POINTS_KEY = 'earned_points_v1';
 const POINTS_PER_LEVEL = 10;
 
 const TROPHY_CONFIG = [
@@ -75,8 +76,8 @@ App({
       console.error('请使用 2.2.3 或以上的基础库以使用云能力');
     } else {
       wx.cloud.init({
-        //env: 'cloud1-d9gcsv1u07500e71a',开发环境
-        env: 'animalpuzzle-prod-d7dsr13d1d0c8e',
+        env: 'cloud1-d9gcsv1u07500e71a',//开发环境
+        //env: 'animalpuzzle-prod-d7dsr13d1d0c8e',
         traceUser: true
       });
     }
@@ -110,6 +111,7 @@ App({
 
     this.globalData.userProgress = this._buildLocalCompositeProgress();
     this._loadTrophyState();
+    this._loadEarnedPoints();
 
     // 初始化数据库集合（不阻塞登录）
     this.initCollections().catch(err => {
@@ -278,10 +280,15 @@ App({
     }
     if (completed && !this.globalData.userProgress[difficulty].includes(levelIndex)) {
       this.globalData.userProgress[difficulty].push(levelIndex);
+      // 每通关一个新关卡累计积分（与 userProgress 解耦，重置进度不影响）
+      this.globalData.earnedPoints = (this.globalData.earnedPoints || 0) + POINTS_PER_LEVEL;
+      this._persistEarnedPoints();
     }
     this._persistProgressSnapshot();
     this._enqueuePendingProgress(difficulty, levelIndex, completed);
     if (this.globalData.openid) {
+      // 同步积分到云端（确保清除缓存后积分不丢失）
+      this._syncTrophyStateToCloud();
       if (this.globalData._flushingProgress) {
         if (!this.globalData._flushScheduledAfterUnlock) {
           this.globalData._flushScheduledAfterUnlock = setTimeout(() => {
@@ -308,13 +315,14 @@ App({
         this.globalData.userProgress = {};
         this.globalData.allLevelsCleared = false;
         this.globalData.endlessUnlocked = false;
-        this.globalData.trophyState = { redeemed: [], spent: 0 };
+        // 不清空积分和奖杯（积分独立于 userProgress 持久化）
         wx.removeStorageSync('allLevelsCleared');
         wx.removeStorageSync('endlessUsedHashes');
         _removeStorageSafe(PROGRESS_SNAPSHOT_KEY);
         _removeStorageSafe(PENDING_PROGRESS_QUEUE_KEY);
-        _removeStorageSafe(TROPHY_STATE_KEY);
         await this.loadProgress();
+        // 从云端恢复奖杯状态（积分不受影响）
+        await this._syncTrophyStateFromCloud();
       }
       return result.result || { success: false };
     } catch (error) {
@@ -411,15 +419,7 @@ App({
   },
 
   calculatePoints() {
-    const progress = this.globalData.userProgress || {};
-    let totalCompleted = 0;
-    Object.keys(progress).forEach(difficulty => {
-      const arr = progress[difficulty];
-      if (Array.isArray(arr)) {
-        totalCompleted += arr.length;
-      }
-    });
-    return totalCompleted * POINTS_PER_LEVEL;
+    return this.globalData.earnedPoints || 0;
   },
 
   getAvailablePoints() {
@@ -471,6 +471,38 @@ App({
     _writeStorageSafe(TROPHY_STATE_KEY, this.globalData.trophyState || { redeemed: [], spent: 0 });
   },
 
+  _loadEarnedPoints() {
+    const saved = _readStorageSafe(EARNED_POINTS_KEY, null);
+    if (typeof saved === 'number') {
+      this.globalData.earnedPoints = saved;
+    } else {
+      // 首次启动：从当前进度初始化
+      this.globalData.earnedPoints = this._countCompletedLevels() * POINTS_PER_LEVEL;
+    }
+  },
+
+  _persistEarnedPoints() {
+    _writeStorageSafe(EARNED_POINTS_KEY, this.globalData.earnedPoints || 0);
+  },
+
+  _countCompletedLevels() {
+    const progress = this.globalData.userProgress || {};
+    let total = 0;
+    Object.keys(progress).forEach(d => {
+      if (Array.isArray(progress[d])) total += progress[d].length;
+    });
+    return total;
+  },
+
+  _reconcileEarnedPoints() {
+    // 确保积分不低于当前通关进度应得的数值（云端恢复了更多关卡时自动补足）
+    const computed = this._countCompletedLevels() * POINTS_PER_LEVEL;
+    if (computed > (this.globalData.earnedPoints || 0)) {
+      this.globalData.earnedPoints = computed;
+    }
+    this._persistEarnedPoints();
+  },
+
   async _syncTrophyStateFromCloud() {
     if (!this.globalData.openid) return;
     try {
@@ -482,11 +514,17 @@ App({
         const cloudState = result.result.state;
         const cloudRedeemed = Array.isArray(cloudState.redeemed) ? cloudState.redeemed.map(id => Number(id)) : [];
         const cloudSpent = typeof cloudState.spent === 'number' ? cloudState.spent : 0;
+        const cloudEarned = typeof cloudState.earnedPoints === 'number' ? cloudState.earnedPoints : 0;
         const localRedeemed = this.globalData.trophyState.redeemed || [];
         const mergedRedeemed = Array.from(new Set([...localRedeemed, ...cloudRedeemed])).sort((a, b) => a - b);
         const mergedSpent = Math.max(cloudSpent, this.globalData.trophyState.spent || 0);
         this.globalData.trophyState = { redeemed: mergedRedeemed, spent: mergedSpent };
         this._persistTrophyState();
+        // 同步积分：取云端和本地的较大值
+        if (cloudEarned > (this.globalData.earnedPoints || 0)) {
+          this.globalData.earnedPoints = cloudEarned;
+        }
+        this._reconcileEarnedPoints();
       }
     } catch (error) {
       console.warn('[trophy] 云端同步奖杯状态失败:', error);
@@ -500,7 +538,10 @@ App({
         name: 'saveTrophyState',
         data: {
           openid: this.globalData.openid,
-          state: this.globalData.trophyState || { redeemed: [], spent: 0 }
+          state: {
+            ...(this.globalData.trophyState || { redeemed: [], spent: 0 }),
+            earnedPoints: this.globalData.earnedPoints || 0
+          }
         }
       });
     } catch (error) {
