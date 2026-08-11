@@ -1,7 +1,7 @@
 <view class="trophy-container">
   <view class="trophy-header">
     <view class="points-badge points-badge-left">
-      <view class="points-icon"></view>
+      <image class="points-icon" src="/images/积分.png" mode="aspectFit"></image>
       <text class="points-text">{{points}}</text>
     </view>
     <text class="trophy-title">奖杯兑换</text>

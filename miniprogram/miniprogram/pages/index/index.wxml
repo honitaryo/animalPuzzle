@@ -18,7 +18,7 @@
     </view>
     <view class="header-buttons">
       <view class="header-btn header-points" bindtap="goToTrophy">
-        <view class="header-btn-icon flat-icon-trophy"></view>
+        <image class="header-btn-icon-img" src="/images/积分.png" mode="aspectFit"></image>
         <text class="header-btn-text">{{userPoints}}</text>
       </view>
       <view class="header-btn" bindtap="handleContinue">
